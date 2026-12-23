@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const FILES = ['ink', 'iso', 'items', 'people', 'heads', 'props', 'sea', 'world'].map((f) => require.resolve(`../src/${f}.js`));
 function load() { for (const f of FILES) { delete require.cache[f]; require(f); } return globalThis.Town; }
 const T = load();
-require('../src/music.js'); const TUNE = T.tune;
+require('../src/music.js'); const TUNE = T.tune; require('../src/voices.js'); const VOICES = T.voices;
 
 test('the map spans many desktop screens', () => assert.ok((T.W * T.H) / (1280 * 700) > 20));
 
@@ -46,4 +46,16 @@ test('the background tune is complete, never clips and loops without a click', (
     for (let b = 0; b < BARS; b++) { let sum = 0; const n = Math.floor(LENGTH / BARS); for (let i = b * n; i < (b + 1) * n; i++) sum += side[i] ** 2; assert.ok(Math.sqrt(sum / n) > 0.04, `bar ${b + 1} is silent`); }
   }
   assert.ok(LENGTH / RATE > 60);
+});
+
+test('every animal call, laugh and tune is a clean, audible sound of sensible length', () => {
+  const { ANIMALS, LAUGHS, TUNES, RATE } = VOICES, all = [];
+  for (const [n, fn] of Object.entries(ANIMALS)) for (const take of [0, 1, 2]) all.push([`${n} ${take}`, fn(take)]);
+  for (const [n, fn] of Object.entries(LAUGHS)) for (const kid of [false, true]) all.push([`${n} ${kid}`, fn(kid)]);
+  for (const [n, fn] of Object.entries(TUNES)) all.push([n, fn()]);
+  for (const [name, s] of all) {
+    let peak = 0, sum = 0; for (const v of s) { assert.ok(Number.isFinite(v), name); peak = Math.max(peak, Math.abs(v)); sum += v * v; }
+    assert.ok(peak > 0.4 && peak <= 0.81, `${name} peaks at ${peak}`); assert.ok(Math.sqrt(sum / s.length) > 0.02, `${name} is too quiet`);
+    assert.ok(Math.abs(s[0]) < 0.05 && Math.abs(s[s.length - 1]) < 0.05, `${name} clicks`); assert.ok(s.length / RATE > 0.25 && s.length / RATE < 3.6, `${name} lasts ${s.length / RATE}s`);
+  }
 });

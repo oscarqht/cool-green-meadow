@@ -203,6 +203,7 @@
 
   // Head in three-quarter view, looking right. Drawn around (0, -52).
   function head(o, t, q, style, child) {
+    T.spot('head', 0, -55, 17, 16, { p: o.p, act: o.act, child });
     const { T: up, C: chin, w, j } = q.face, k = w / 9.6, hair = o.hair, hat = o.hat === 'long' || o.hat === 'bun' ? '' : o.hat, g = D.ctx(), fit = (fn) => { g.save(); g.translate(0, up + 64); g.scale(k, 1); fn(); g.restore(); };
     fit(() => {
       if (style === 'bob') D.soft([-12, -67, 10, -67, 15.4, -58, 13.4, -45, 9, -41, -9, -40, -15.4, -44, -16, -58], hair, 2);
@@ -259,7 +260,7 @@
   T.fish = (x, y, s, col) => D.at(x, y, () => { D.soft([-6, 0, -12, -1, -21, -10, -17, 0, -21, 10, -12, 1], col, 1.9); D.soft([-13, 0, -5, -8.5, 6, -8.5, 15, 0, 6, 8.5, -5, 8.5], col, 1.9); D.circ(6.4, -1.4, 1.7, EYE, 0); D.line([0.6, -4, 2, 0, 0.6, 4], INK, 1.5, 40); }, 0, s);
   T.dog = (col, t, walk) => {
     const c = t * 1.7, bob = walk ? S(c * TAU * 2) * 1.1 : S(t * 1.8) * 0.5, wag = S(t * 9) * 6, deep = col;
-    D.shade(0, 1, 19, 4);
+    D.shade(0, 1, 19, 4); T.spot('dog', 3, -19, 27, 20);
     const leg = (x, u, k) => { const f = walk ? foot(u) : [0, 0]; D.limb([x, -10 + bob, x + f[0] * 0.55, -2 + f[1] * 0.6], k, 3.4); };
     leg(-7, c + 0.5, deep); leg(10, c, deep);
     D.limb([-13, -15 + bob, -20, -19, -21 + wag * 0.6, -28 - Math.abs(wag) * 0.2], col, 3);
@@ -270,13 +271,13 @@
   kind('dog', [-28, -44, 36, 8], (o, t) => T.dog(o.col, t + o.p, o.act === 'walk'), { live: 1 });
   kind('cat', [-30, -52, 24, 8], (o, t) => {
     t += o.p; const k = S(t * 1.8) * 6, l = S(t * 1.8 - 0.9) * 7, u = (t * 0.23) % 1, lid = u > 0.94 ? Math.max(0.12, Math.abs(u - 0.97) / 0.03) : 1;
-    D.shade(0, 1, 15, 4);
+    D.shade(0, 1, 15, 4); T.spot('cat', -2, -20, 19, 22, o);
     D.limb([-8, -4, -21, -6, -20 + k * 0.4, -18, -23 + l, -28], o.col, 3.4);
     D.soft([-15, 1, -13, -20, -3, -27, 9, -25, 14, -10, 14, 1], o.col, 2.4);
     D.at(3, -29, () => { D.poly([-10, -2, -10, -14, -1, -8, 1, -8, 10, -14, 10, -2], o.col, 2.4); D.ell(0, 0, 11, 9, o.col, 2.4); D.poly([-8.6, -3, -8.6, -9, -3, -6, 3, -6, 8.6, -9, 8.6, -3], o.col, 0); D.ell(-3.6, -0.6, 1.6, 2.2 * lid, EYE, 0); D.ell(4, -0.6, 1.6, 2.2 * lid, EYE, 0); D.ell(0.2, 2.8, 1.8, 1.2, C.red, 0); D.line([8, 3, 16, 1], INK, 1.3); D.line([8, 4.6, 16, 5.6], INK, 1.3); }, S(t * 0.8) * 0.1);
   }, { live: 1 });
   T.gullSit = (x, y, t) => D.at(x, y, () => {
-    const n = pulse(t, 3.4, 0.3) * 6, b = S(t * 1.6) * 0.4;
+    const n = pulse(t, 3.4, 0.3) * 6, b = S(t * 1.6) * 0.4; T.spot('gull', 0, -15, 25, 15);
     D.line([-2, -6, -2, 0], C.orange, 2.6); D.line([4, -6, 4, 0], C.orange, 2.6);
     D.soft([-24, -13, -6, -20 - b, 5, -19, 6, -28 + n, 17, -28 + n, 17, -14 + n * 0.4, 9, -3, -8, -3], C.white, 2.4); D.soft([-25, -14, -6, -18 - b, 4, -12, -8, -7], C.grey, 2);
     D.soft([14, -25 + n, 25, -20 + n * 1.2, 14, -18 + n], C.yellow, 1.9); D.circ(11, -22 + n, 1.6, EYE, 0);
@@ -285,13 +286,14 @@
   kind('pigeons', [-46, -28, 46, 14], (o, t) => {
     for (let i = 0; i < 4; i++) {
       const u = t * 0.5 + o.p + i * 1.7, x = (i - 1.5) * 21 + S(u) * 6, y = (i % 2) * 9, n = ease(S(u * 7) * 1.4) * 8, f = Math.cos(u) * 5, face = Math.max(0.2, Math.min(1, Math.abs(f))) * (f > 0 ? 1 : -1);
-      D.at(x, y, () => { D.line([0, -5, 0, 0], C.orange, 2.2); D.line([4, -5, 4, 0], C.orange, 2.2); D.soft([-16, -9, -4, -15, 4, -14, 4, -20 + n, 12, -20 + n, 12, -10 + n * 0.5, 7, -3, -4, -3], i % 2 ? C.grey : C.blue, 2); D.circ(8, -15.4 + n, 1.3, EYE, 0); D.line([12, -14 + n, 16, -12.6 + n], C.yellow, 2.4); }, 0, face, 1);
+      D.at(x, y, () => { T.spot('pigeon', 0, -10, 15, 11, { p: i }); D.line([0, -5, 0, 0], C.orange, 2.2); D.line([4, -5, 4, 0], C.orange, 2.2); D.soft([-16, -9, -4, -15, 4, -14, 4, -20 + n, 12, -20 + n, 12, -10 + n * 0.5, 7, -3, -4, -3], i % 2 ? C.grey : C.blue, 2); D.circ(8, -15.4 + n, 1.3, EYE, 0); D.line([12, -14 + n, 16, -12.6 + n], C.yellow, 2.4); }, 0, face, 1);
     }
   }, { live: 1 });
   kind('flyer', [-48, -44, 48, 40], (o, t) => {
     // Flap in bursts, then glide; wing tips trail the wrists.
     const burst = 0.25 + 0.75 * ease(S(t * 0.9 + o.p) + 0.7), f = t * 7 + o.p, k = S(f) * 14 * burst, l = S(f - 0.9) * 19 * burst;
     D.at(0, -k * 0.2, () => {
+      T.spot('gull', 0, -3, 36, 14, o);
       for (const s of [-1, 1]) { D.soft([s * 2, -4, s * 17, -13 - k, s * 32, -9 - l, s * 44, -4 - l, s * 24, -2 - k * 0.8, s * 6, 5], C.white, 2.4); D.line([s * 29, -7.6 - l * 0.96, s * 38, -5.4 - l], C.grey, 3.6); }
       D.soft([-20, 0, -8, -7, 8, -8, 17, -3, 14, 5, -6, 6], C.white, 2.4); D.soft([13, -4, 24, 1, 13, 4], C.yellow, 1.9); D.circ(9, -2, 1.6, EYE, 0);
     }, S(t * 0.9 + o.p) * 0.08, o.dir || 1);
@@ -299,6 +301,7 @@
   kind('crab', [-26, -30, 26, 6], (o, t) => {
     t += o.p; const k = S(t * 6), x = S(t * 0.9) * 5, snap = pulse(t, 1.9, 0.3) * 0.5;
     D.at(x, 0, () => {
+      T.spot('crab', 0, -12, 23, 15, o);
       for (const s of [-1, 1]) for (let i = 0; i < 3; i++) D.line([s * 7, -7, s * 16, -9 + i * 3, s * (17 + i), 1 - Math.max(0, S(t * 9 + i * 2 + s)) * 3], INK, 2.6, 40);
       for (const s of [-1, 1]) D.at(s * 16, -17 - k * s * 1.5, () => { D.arc(0, 0, 5.6, -PI / 2 + 0.3 + snap, PI * 1.5 - 0.3 - snap, C.red, 2.1); }, 0);
       D.soft([-15, -10, -8, -17, 8, -17, 15, -10, 10, -1, -10, -1], C.red, 2.4);
@@ -307,7 +310,7 @@
   }, { live: 1 });
   kind('sheep', [-32, -44, 36, 8], (o, t) => {
     t += o.p; const n = ease(S(t * 0.8) * 1.6 + 0.4) * 12, chew = S(t * 5) * 0.8 * (n / 12), col = o.goat ? C.tan : C.white, face = o.goat ? C.cream : C.bark;
-    D.shade(0, 1, 24, 5); for (const x of [-11, -5, 7, 12]) D.line([x, -10, x, -1], INK, 4.4);
+    D.shade(0, 1, 24, 5); T.spot(o.goat ? 'goat' : 'sheep', 1, -20, 29, 20, o); for (const x of [-11, -5, 7, 12]) D.line([x, -10, x, -1], INK, 4.4);
     if (o.goat) D.soft([-23, -20, -18, -30, 14, -29, 21, -24, 19, -8, -20, -7], col, 2.4); else D.puff(-1, -19, 18, 11, 9, col, 2.4);
     D.at(19, -26 + n, () => {
       if (o.goat) { D.line([-4, -7, -8, -12, -14, -15], INK, 3.4, 40); D.line([0, -8, -3, -14, -8, -18], INK, 3.4, 40); D.line([2, 8, 1, 14 + chew], INK, 3); }
@@ -315,7 +318,7 @@
     }, n * 0.02);
   }, { live: 1 });
   kind('hen', [-20, -34, 20, 6], (o, t) => {
-    t += o.p; const n = pulse(t, 1.5, 0.34) * 11 + pulse(t + 0.45, 1.5, 0.34) * 9;
+    t += o.p; const n = pulse(t, 1.5, 0.34) * 11 + pulse(t + 0.45, 1.5, 0.34) * 9; T.spot('hen', 0, -15, 19, 17, o);
     D.line([-2, -6, -2, 0], C.orange, 2.4); D.line([4, -6, 4, 0], C.orange, 2.4);
     D.circ(9, -29 + n, 3, C.red, 1.6);
     D.soft([-20, -25, -12, -16, 3, -17, 4, -28 + n, 14, -28 + n, 14, -12 + n * 0.3, 9, -2, -9, -2, -17, -10], o.col, 2.4); D.soft([-9, -13, 3, -13, 0, -6, -7, -7], o.col, 1.6);

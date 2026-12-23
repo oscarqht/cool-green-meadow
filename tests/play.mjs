@@ -54,6 +54,30 @@ try {
   await page.mouse.click(...p); await page.mouse.click(...p); assert.equal((await cam(page)).found, 1); assert.equal(await page.textContent('#count'), '1'); assert.ok(await page.locator('[data-item=duck].found').count()); step('a correct click counts once');
   await page.waitForTimeout(700); await page.screenshot({ path: 'outputs/desktop-found.png' });
 
+  // Tap the middle of every kind of creature, wherever nothing stands in front of it, and listen for what answers.
+  const heard = () => page.evaluate(() => { const l = Town.voices.last; Town.voices.last = null; return l; });
+  const find = (want) => page.evaluate((name) => {
+    const T = Town, v = T.game.view, kinds = { gull: ['gull', 'flyer'], pigeon: ['pigeons'], sheep: ['sheep'], goat: ['sheep'], horse: ['carousel'], bee: ['hive'], head: ['person'] }[name] || [name];
+    for (const o of [...T.list, ...T.sky].filter((q) => kinds.includes(q.k) && (q.k !== 'sheep' || !!q.goat === (name === 'goat')))) {
+      T.game.center(o.x, o.y); T.game.render(T.game.time, performance.now());
+      for (const dy of [-12, -20, -35, -50, -65]) for (const dx of [0, -10, 10, 25, -30, 60]) { const x = o.x + dx, y = o.y + dy, it = T.game.whoIsAt(x, y); if (it && it.voice === name && !T.items.some((i) => Math.hypot(i.x - x, i.y - y) < 40) && x > v.x + 5 && y > v.y + 5 && x < v.x + v.w - 5 && y < v.y + v.h - 5) return [(x - v.x) * v.scale, (y - v.y) * v.scale]; }
+    }
+    return null;
+  }, want);
+  for (const name of await page.evaluate(() => Object.keys(Town.voices.ANIMALS))) {
+    let got = null; for (let n = 0; n < 4 && !(got && got.name === name); n++) { const at = await find(name); assert.ok(at, `nowhere to tap a ${name}`); await page.mouse.click(...at); got = await heard(); } // some of them move
+    assert.deepEqual(got, { kind: 'animal', name });
+  }
+  step('every animal answers with its own call');
+  await page.evaluate(() => { globalThis.spoke = 0; if (globalThis.speechSynthesis) speechSynthesis.speak = () => { spoke++; }; });
+  const kinds = new Set(), names = new Set(), head = async () => { await page.mouse.click(...(await find('head'))); return heard(); };
+  for (let n = 0; n < 18; n++) { const l = await head(); assert.ok(l); kinds.add(l.kind); names.add(l.name); }
+  assert.ok(names.size > 3, JSON.stringify([...names])); assert.deepEqual([...kinds].sort(), ['laugh', 'tune']); assert.equal(await page.evaluate(() => spoke), 0); step('heads laugh and play at random, and never talk');
+  await page.click('#sound'); await head(); assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false'); assert.equal(await heard(), null); await page.click('#sound'); assert.ok(await head()); step('the sounds button mutes and unmutes');
+  const sea = await page.evaluate(() => { const T = Town, v = T.game.view; T.game.center(600, 3900); T.game.render(T.game.time, performance.now()); for (let y = 40; y < v.h - 40; y += 20) for (let x = 40; x < v.w - 40; x += 20) if (!T.game.whoIsAt(v.x + x, v.y + y)) return [x * v.scale, y * v.scale]; return null; });
+  await page.mouse.click(...sea); assert.equal(await heard(), null); step('empty water stays quiet'); assert.equal((await cam(page)).found, 1);
+  const cost = await page.evaluate(() => { const T = Town, v = T.game.view; let worst = 0; for (let i = 0; i < 60; i++) { const t = performance.now(); T.game.whoIsAt(v.x + (i / 60) * v.w, v.y + ((i * 7) % 60) / 60 * v.h); worst = Math.max(worst, performance.now() - t); } return worst; }); console.log('    slowest tap lookup, ms:', cost.toFixed(1)); assert.ok(cost < 60);
+
   const ids = await page.evaluate(() => Town.ITEMS.map((i) => i.id));
   for (const id of ids.filter((i) => i !== 'duck')) { assert.equal(await page.locator('#win[open]').count(), 0); await goTo(page, id); await page.mouse.click(...(await spot(page, id))); }
   assert.equal(await page.textContent('#count'), '16'); await page.waitForSelector('#win[open]', { timeout: 4000 }); await page.waitForTimeout(700); await page.screenshot({ path: 'outputs/desktop-win.png' }); step('the last object opens the win screen');
@@ -67,6 +91,7 @@ try {
   const phone = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const fit = await phone.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth, tray: [...document.querySelectorAll('#list button')].map((q) => q.getBoundingClientRect()).every((r) => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width >= 38), stage: document.querySelector('#stage').clientHeight }));
   assert.ok(!fit.over && fit.tray && fit.stage > 550, JSON.stringify(fit)); step('phone layout shows the whole checklist and progress');
+  for (const w of [360, 320]) { await phone.setViewportSize({ width: w, height: 700 }); assert.ok(await phone.evaluate(() => document.querySelector('.controls').getBoundingClientRect().right <= innerWidth && document.querySelector('#progress').getBoundingClientRect().right < document.querySelector('.controls').getBoundingClientRect().left && document.querySelector('h1').getBoundingClientRect().right <= document.querySelector('.controls').getBoundingClientRect().left), `${w}px header`); } await phone.setViewportSize({ width: 390, height: 844 }); await phone.waitForTimeout(200); step('the header fits narrow phones');
   const cdp = await phone.context().newCDPSession(phone), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const m0 = await cam(phone); await touch('touchStart', 300, 400); for (let i = 1; i <= 8; i++) await touch('touchMove', 300 - i * 20, 400 - i * 10); await phone.waitForTimeout(150); await touch('touchEnd'); const m1 = await cam(phone);
   assert.ok(m1.x - m0.x > 150 && m1.y - m0.y > 70, JSON.stringify([m0, m1])); step('touch swipe pans the map');

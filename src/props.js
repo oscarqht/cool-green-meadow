@@ -218,7 +218,7 @@
     for (let i = 1; i < 5; i++) { const u = -a + i * 19.2; D.line(F([u, b, 10], [u, b, 48], [u, 0, 72]), C.white, 2.4); }
   }, { still: by(), foot: [98, 74] });
   kind('hive', [-36, -64, 40, 18], (o, t) => {
-    D.shade(0, 2, 20, 8); [[15, 0], [14, -10], [11, -20], [7, -28]].forEach(([w, y]) => D.rr(-w, y - 10, w * 2, 12, 5, C.yellow, 2)); D.circ(0, -4, 4, INK, 0);
+    D.shade(0, 2, 20, 8); T.spot('bee', 0, -22, 26, 26, o); [[15, 0], [14, -10], [11, -20], [7, -28]].forEach(([w, y]) => D.rr(-w, y - 10, w * 2, 12, 5, C.yellow, 2)); D.circ(0, -4, 4, INK, 0);
     for (let i = 0; i < 5; i++) { const a = t * (1.8 + i * 0.3) + i * 2, x = Math.cos(a) * (20 + i * 3), y = -24 + S(a * 1.7) * 20; D.ell(x, y - 3, 3, 2.4, C.white, 1); D.ell(x, y, 3.6, 2.5, C.yellow, 1.3); }
   }, { live: 1, foot: [28, 28] });
   kind('tank', [-42, -128, 42, 30], () => { for (const [u, v] of [[-18, -18], [18, -18], [-18, 18], [18, 18]]) D.limb(F([u, v, 0], [u, v, 38]), C.bark, 3.4); T.prism(T.ring(29, 12), 36, 84, C.terra); for (const z of [50, 70]) D.line(T.ring(29, 12).filter((p) => p[0] + p[1] > -8).sort((p, q) => p[0] - p[1] - q[0] + q[1]).flatMap((p) => P(...p, z)), INK, 2.6); D.poly([-36, -84, 36, -84, 0, -116], C.sage, 2.4); D.arc(0, -83, 36, 0.2, PI - 0.2, 0, 0); }, { still: by(), foot: [60, 60] });
