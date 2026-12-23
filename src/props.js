@@ -40,17 +40,17 @@
     D.shade(0, 1, 9, 4); D.rect(-5, -8, 10, 8, C.bark, 2); D.limb([0, -8, 0, -92], C.dark, 2.6);
     D.poly([-8, -112, 8, -112, 6, -92, -6, -92], C.yellow, 2.2); D.poly([-11, -111, 11, -111, 0, -120], C.dark, 2.2);
   }, { still: by(), foot: [10, 10] });
-  kind('bench', [-46, -40, 46, 30], () => {
+  kind('bench', [-46, -60, 46, 30], () => {
     D.shade(0, 4, 32, 10);
     T.box(52, 5, 14, 34, C.sage, 0, 0, -9); T.box(4, 16, 0, 13, C.bark, 0, -20); T.box(4, 16, 0, 13, C.bark, 0, 20); T.box(54, 17, 12, 16, C.tan, 0, 0, 2);
   }, { still: by(), foot: [54, 22] });
-  kind('planter', [-46, -46, 46, 30], (o) => {
+  kind('planter', [-46, -50, 46, 30], (o) => {
     const r = T.rng(o.seed); T.box(48, 18, 0, 17, C.terra, C.bark);
     const c = pick(r, BLOOM);
     const form = [-20, -7, 7, 20].map((u, i) => { const [x, y] = P(u, 0, 24); return [x, y - (i % 2) * 5, 11, 10]; }); D.blobs(form, LEAF[o.seed % 5], 2.4);
     form.forEach(([x, y]) => { D.bloom(x - 4, y - 4, 4.4, c); D.bloom(x + 5, y + 2, 4.4, pick(r, BLOOM)); });
   }, { still: by('seed'), foot: [48, 20] });
-  kind('crates', [-60, -86, 60, 42], (o) => {
+  kind('crates', [-60, -90, 60, 42], (o) => {
     const r = T.rng(o.seed), crate = (u, v, z, c) => {
       T.box(30, 30, z, z + 25, c, 0, u, v);
       on(u, v, z, () => { for (const side of [T.left, T.right]) side(30, 30, () => { for (const y of [-17, -9]) D.line([1, y, 29, y], INK, 1.6); }); });
@@ -121,12 +121,12 @@
     hats: (x, y, r) => { const c = pick(r, [C.yellow, C.tan, C.pink, C.sky]); D.ell(x, y - 2, 9, 4, c, 1.6); D.arc(x, y - 3, 5.5, PI, 0, c, 1.6); },
   };
   T.WARES = Object.keys(GOODS);
-  kind('stall', [-100, -150, 100, 56], (o, t) => {
+  kind('stall', [-100, -184, 100, 56], (o, t) => {
     D.shade(4, 10, 74, 28);
     const post = (u, v, z) => D.limb(F([u, v, 0], [u, v, z]), C.white, 2.6);
     post(-52, -30, 120); post(52, -30, 120);
     on(-4, -14, 0, () => D.at(T.heads ? 18 : 0, T.heads ? 3 : 0, () => T.person({ ...o.vendor, noShade: 1 }, t))); // a head stands where the awning leaves a gap
-    T.cached('stall' + o.wares + o.col + o.seed, [-72, -64, 72, 56], () => {
+    T.cached('stall' + o.wares + o.col + o.seed, [-86, -72, 72, 56], () => {
       const r = T.rng(o.seed); T.box(108, 30, 0, 28, o.col, C.cream, 0, 14);
       on(0, 14, 0, () => T.left(108, 30, () => { for (let i = 1; i < 5; i++) D.line([i * 21.6, -25, i * 21.6, -3], INK, 2); }));
       for (let j = 0; j < 2; j++) for (let i = 0; i < 7; i++) GOODS[o.wares](...P(-45 + i * 15, 7 + j * 13, 28), r);
@@ -139,7 +139,7 @@
     for (let i = 0; i < n; i++) { const c = i % 2 ? C.white : o.awn; D.poly([...bk[i], ...bk[i + 1], ...fr[i + 1], ...fr[i]], c, 0); D.shape((q) => { q.moveTo(...fr[i]); q.lineTo(...fr[i + 1]); hem(q, i); q.closePath(); }, c, 2); }
     D.poly([...bk[0], ...bk[n], ...fr[n], ...fr[0]], 0, 2.4);
     const [sx, sy] = P(0, 38, 112); T.cached('sign' + o.wares, [sx - 24, sy - 22, sx + 24, sy + 14], () => { D.rr(sx - 19, sy - 17, 38, 26, 8, C.cream, 2.2); GOODS[o.wares](sx, sy + 2, T.rng(5)); });
-  }, { live: 1, foot: [120, 78] });
+  }, { live: 1, foot: [120, 78], placement: [-100, -150, 100, 56] });
   kind('fountain', [-120, -170, 120, 76], (o, t) => {
     T.cached('fountain', [-120, -120, 120, 76], () => {
       D.shade(0, 6, 112, 66); T.prism(T.ring(84, 16), 0, 24, C.stone, C.white); D.poly(T.ring(72, 16).flatMap((p) => P(...p, 24)), C.sky, 2.2);
@@ -186,28 +186,28 @@
     T.ring(r + 1, 9).sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(([a, b]) => T.box(11, 11, h + 8, h + 8 + z, C.stone, C.white, a, b));
     D.rr(-6, -h * 0.62, 12, 24, 6, INK, 1.5); for (const [x, y] of [[-20, -30], [8, -44], [-14, -80], [14, -92], [-3, -12]]) if (-y < h - 14) D.line([x, y, x + 11, y], C.grey, 2.2);
   });
-  kind('castle', [-210, -290, 210, 126], () => {
+  kind('castle', [-210, -320, 210, 138], () => {
     tower(-92, -92, 34, 150); T.box(150, 24, 0, 78, C.stone, C.grey, 0, -96); T.box(24, 150, 0, 78, C.stone, C.grey, -96, 0);
     tower(92, -92, 32, 120); T.box(76, 76, 0, 136, C.white, C.grey, -8, -8); on(-8, -8, 0, () => { T.left(76, 76, () => { for (const y of [-70, -112]) for (const x of [14, 48]) D.rr(x, y, 14, 24, 7, C.navy, 2); }); T.right(76, 76, () => { for (const x of [14, 48]) D.rr(x, -112, 14, 24, 7, C.navy, 2); }); });
     const q = P(-8, -8, 194); D.poly([...F([-52, 36, 132], [36, 36, 132]), ...q], C.terra, 2.5); D.poly([...F([36, 36, 132], [36, -52, 132]), ...q], dark(C.terra), 2.5);
     T.box(24, 160, 0, 62, C.stone, C.grey, 96, 0); tower(-92, 92, 32, 104); T.box(150, 24, 0, 62, C.stone, C.grey, 0, 96);
     on(0, 96, 0, () => T.left(150, 24, () => { D.rr(54, -48, 42, 48, 20, C.brown, 2.6); for (let i = 0; i < 3; i++) D.line([64 + i * 11, -46, 64 + i * 11, -2], INK, 2); D.line([54, -24, 96, -24], INK, 2); })); tower(92, 92, 32, 92);
   }, { still: by(), foot: [262, 262], over(o, t) { [[-92, -92, 166, C.red], [92, -92, 136, C.yellow], [-8, -8, 194, C.green]].forEach(([u, v, z, c]) => on(u, v, z, () => { D.limb([0, 0, 0, -34], C.brown, 2.4); D.flag(0, -34, 36, 17, c, t + u, C.white); })); } });
-  kind('picnic', [-62, -32, 62, 44], (o) => {
+  kind('picnic', [-62, -44, 62, 44], (o) => {
     D.poly(F([-34, -34], [34, -34], [34, 34], [-34, 34]), C.white, 2.4); T.top(0, () => { for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) if ((i + j) % 2) D.rect(-34 + i * 11.3, -34 + j * 11.3, 11.3, 11.3, o.col || C.red, 0); }); D.poly(F([-34, -34], [34, -34], [34, 34], [-34, 34]), 0, 2.4);
     D.ell(-6, -2, 13, 7, C.white, 1.8); D.circ(-9, -6, 4, C.red, 1.4); D.circ(-3, -5, 4, C.lime, 1.4); T.box(16, 16, 0, 13, C.tan, C.brown, 14, -14); D.ell(12, 12, 9, 5, C.yellow, 1.7);
   }, { still: by('col'), foot: [70, 70] });
-  kind('tent', [-66, -76, 66, 42], (o) => {
+  kind('tent', [-66, -80, 66, 42], (o) => {
     D.shade(0, 8, 56, 22); D.poly(F([-34, 36, 0], [34, 36, 0], [0, 36, 56]), o.col, 2.5); D.poly(F([-8, 36, 0], [12, 36, 0], [0, 36, 44]), INK, 1); D.poly(F([34, 36, 0], [34, -36, 0], [0, -36, 56], [0, 36, 56]), dark(o.col), 2.5); D.line(F([17, 36, 28], [17, -36, 28]), INK, 1.8);
   }, { still: by('col'), foot: [72, 76] });
   kind('fire', [-26, -56, 26, 14], (o, t) => {
     D.limb([-14, 2, 12, -5], C.brown, 4); D.limb([14, 2, -12, -5], C.brown, 4); const k = S(t * 7) * 3 + S(t * 11.3) * 1.6, j = S(t * 5.4 + 1) * 4 + S(t * 9.1) * 1.4;
     D.soft([-13, -2, -12, -22 + j, -3 + k, -44 - j, 9, -24 + k, 13, -2], C.orange, 2.2); D.soft([-6, -2, -5, -14 + k, 1, -26 + j, 6, -2], C.yellow, 1.6);
   }, { live: 1, foot: [26, 26] });
-  kind('fence', [-52, -46, 52, 42], () => { for (const z of [10, 21]) D.limb(F([-44, 0, z], [44, 0, z]), C.tan, 3.4); for (let i = -2; i < 3; i++) D.limb(F([i * 21, 0, 0], [i * 21, 0, 28]), C.white, 4); }, { still: by(), foot: [92, 6] });
+  kind('fence', [-52, -60, 52, 42], () => { for (const z of [10, 21]) D.limb(F([-44, 0, z], [44, 0, z]), C.tan, 3.4); for (let i = -2; i < 3; i++) D.limb(F([i * 21, 0, 0], [i * 21, 0, 28]), C.white, 4); }, { still: by(), foot: [92, 6] });
 
   // ---- Rooftops
-  kind('veg', [-60, -42, 60, 44], (o) => {
+  kind('veg', [-60, -62, 60, 44], (o) => {
     const r = T.rng(o.seed); T.box(74, 44, 0, 13, C.brown, C.bark);
     for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const [x, y] = P(-30 + i * 12, -14 + j * 14, 13); if ((o.seed + j) % 3 === 0) { D.puff(x, y - 4, 6, 5, 6, C.lime, 1.5); D.arc(x, y - 4, 3, 0, 4, 0, 1.2); } else if ((o.seed + j) % 3 === 1) { for (const k of [-0.5, 0, 0.5]) D.line([x, y, x + k * 12, y - 12], C.green, 3); D.circ(x, y - 2, 3.4, C.orange, 1.4); } else { D.line([x, y, x, y - 17], C.dark, 2.4); D.circ(x - 3, y - 9, 3.8, C.red, 1.4); D.circ(x + 3, y - 14, 3.8, r() < 0.5 ? C.red : C.lime, 1.4); } }
   }, { still: by('seed'), foot: [76, 46] });
@@ -222,9 +222,9 @@
     for (let i = 0; i < 5; i++) { const a = t * (1.8 + i * 0.3) + i * 2, x = Math.cos(a) * (20 + i * 3), y = -24 + S(a * 1.7) * 20; D.ell(x, y - 3, 3, 2.4, C.white, 1); D.ell(x, y, 3.6, 2.5, C.yellow, 1.3); }
   }, { live: 1, foot: [28, 28] });
   kind('tank', [-42, -128, 42, 30], () => { for (const [u, v] of [[-18, -18], [18, -18], [-18, 18], [18, 18]]) D.limb(F([u, v, 0], [u, v, 38]), C.bark, 3.4); T.prism(T.ring(29, 12), 36, 84, C.terra); for (const z of [50, 70]) D.line(T.ring(29, 12).filter((p) => p[0] + p[1] > -8).sort((p, q) => p[0] - p[1] - q[0] + q[1]).flatMap((p) => P(...p, z)), INK, 2.6); D.poly([-36, -84, 36, -84, 0, -116], C.sage, 2.4); D.arc(0, -83, 36, 0.2, PI - 0.2, 0, 0); }, { still: by(), foot: [60, 60] });
-  kind('solar', [-52, -56, 52, 38], () => { D.shade(0, 6, 40, 16); D.poly(F([-34, 20, 6], [34, 20, 6], [34, -20, 36], [-34, -20, 36]), C.navy, 2.5); for (let i = 1; i < 4; i++) D.line(F([-34 + i * 17, 20, 6], [-34 + i * 17, -20, 36]), C.sky, 1.8); D.line(F([-34, 0, 21], [34, 0, 21]), C.sky, 1.8); }, { still: by(), foot: [70, 44] });
+  kind('solar', [-52, -72, 52, 38], () => { D.shade(0, 6, 40, 16); D.poly(F([-34, 20, 6], [34, 20, 6], [34, -20, 36], [-34, -20, 36]), C.navy, 2.5); for (let i = 1; i < 4; i++) D.line(F([-34 + i * 17, 20, 6], [-34 + i * 17, -20, 36]), C.sky, 1.8); D.line(F([-34, 0, 21], [34, 0, 21]), C.sky, 1.8); }, { still: by(), foot: [70, 44] });
   kind('deckchair', [-32, -48, 36, 22], (o) => { D.shade(2, 4, 26, 9); D.limb([-20, 6, 16, -30], C.tan, 3); D.limb([20, 8, -8, -20], C.tan, 3); D.poly([-15, 0, 13, -30, 23, -24, -2, 7], o.col, 2.2); D.line([-8, 3, 18, -27], C.white, 4); }, { still: by('col'), foot: [34, 26] });
-  kind('pool', [-124, -44, 124, 86], (o, t) => {
+  kind('pool', [-124, -90, 124, 86], (o, t) => {
     T.box(150, 110, 0, 9, C.white, C.sky); T.top(9, () => { for (let i = 0; i < 6; i++) { const x = -58 + ((i * 41) % 104), y = -38 + i * 14 + S(t * 2 + i) * 2; D.line([x, y, x + 7, y - 4, x + 14, y, x + 21, y - 4], C.white, 2.4); } });
     on(-20 + S(t * 0.6) * 20, 4, 9, () => { D.ell(0, 0, 17, 9, C.pink, 2.2); D.ell(0, -1, 8, 4, C.sky, 1.8); T.face(0, -15, 1, 4, t); });
   }, { live: 1, foot: [152, 112] });
