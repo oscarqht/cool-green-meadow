@@ -55,7 +55,7 @@
         for (const u of [-90, -50, -10, 30]) on(u, 52, 14, () => D.circ(0, 0, 8, 0, 6)); on(-10, 53, 4, () => { D.ctx().transform(T.A, T.B, 0, 1, 0, 0); D.text('SEA BISCUIT', 0, 6, 16, C.white); });
       });
       for (const u of [-64, 0]) on(u, 0, 160, () => T.K.smoke.d({ p: u * 0.1 }, t));
-      o.crew.forEach((c, i) => on(108 - i * 19, 47, 40, () => D.at(0, 0, () => T.person({ ...c, noShade: 1 }, time), 0, 0.72)));
+      o.crew.forEach((c, i) => on(108 - i * (T.heads ? 30 : 19), 47, 40, () => D.at(0, 0, () => T.person({ ...c, noShade: 1 }, time), 0, 0.72)));
       on(146, 0, 150, () => D.flag(0, 0, 34, 17, C.yellow, t, C.red));
     });
   }, { live: 1, foot: [394, 112] });
@@ -93,7 +93,7 @@
 
   // ---- Beach
   kind('shade', [-64, -112, 72, 44], (o) => { D.poly(F([-20, -8], [46, -8], [46, 26], [-20, 26]), o.towel, 2.3); D.line(F([-20, 9], [46, 9]), C.white, 5); D.shade(0, 3, 40, 13); D.limb([-8, 0, 0, -84], C.white, 3); T.parasol(1, -64, 52, o.col); }, { still: by('col', 'towel'), foot: [72, 46] });
-  kind('sunbather', [-56, -34, 56, 34], (o, t) => { D.poly(F([-38, -16], [38, -16], [38, 16], [-38, 16]), o.towel, 2.3); D.at(0, -6, () => { const k = S(t * 2 + o.p) * 2; D.limb([8, 4, 28, 14 + k], o.skin, 6); D.limb([8, 0, 32, 11 - k], o.skin, 6); D.ell(-2, -2, 15, 8, o.top, 2.2, 0.55); D.at(-21, -14, () => { T.face(0, 0, 0.92, o, t); D.rr(-3.6, -4.6, 7, 5, 2, INK, 1); D.rr(5, -4.6, 6, 5, 2, INK, 1); }, -0.5); }); }, { live: 1, foot: [78, 34] });
+  kind('sunbather', [-56, -34, 56, 34], (o, t) => { D.poly(F([-38, -16], [38, -16], [38, 16], [-38, 16]), o.towel, 2.3); D.at(0, -6, () => { if (T.heads) { D.rr(-24, -14, 34, 17, 7, C.white, 2.1); D.at(-7, -20, () => { T.face(0, 0, 1.45, o, t); D.rr(-5.6, -7, 11, 7, 3, INK, 1); D.rr(7.6, -7, 9, 7, 3, INK, 1); }, -0.42 + S(t * 1.1 + o.p) * 0.07, 0.86); return; } const k = S(t * 2 + o.p) * 2; D.limb([8, 4, 28, 14 + k], o.skin, 6); D.limb([8, 0, 32, 11 - k], o.skin, 6); D.ell(-2, -2, 15, 8, o.top, 2.2, 0.55); D.at(-21, -14, () => { T.face(0, 0, 0.92, o, t); D.rr(-3.6, -4.6, 7, 5, 2, INK, 1); D.rr(5, -4.6, 6, 5, 2, INK, 1); }, -0.5); }); }, { live: 1, foot: [78, 34] });
   kind('hut', [-58, -128, 58, 44], (o) => {
     D.poly(F([-34, 38], [42, 38], [42, -28], [-34, -28]), D.tone, 0); T.box(64, 56, 0, 66, o.col); T.left(64, 56, () => { for (let i = 1; i < 6; i++) D.line([i * 10.6, -64, i * 10.6, -2], C.white, 3.4); D.rr(20, -46, 24, 46, 3, C.white, 2.3); D.circ(38, -22, 2.4, INK, 0); });
     D.poly(F([-32, 28, 66], [32, 28, 66], [0, 28, 98]), o.col, 2.4); D.poly(F([36, 32, 63], [36, -32, 63], [0, -32, 102], [0, 32, 102]), C.stone, 2.5); D.poly(F([-36, 32, 63], [0, 32, 102], [36, 32, 63], [30, 32, 63], [0, 32, 94], [-30, 32, 63]), C.white, 2);
@@ -108,9 +108,9 @@
   kind('surfboard', [-20, -92, 22, 10], (o) => { D.shade(0, 0, 14, 5); D.ell(0, -42, 12, 43, o.col, 2.5, 0.06); D.line([-2, -80, 3, -6], C.white, 4); }, { still: by('col'), foot: [16, 12] });
   kind('swimmer', [-46, -46, 46, 22], (o, time) => {
     const t = time + o.p, k = S(t * 3); D.at(0, S(t * 1.8) * 3, () => {
-      if (o.ring) { D.ell(0, 0, 24, 11, o.ring, 2.4); D.ell(0, -1, 12, 5, C.sky, 1.8); D.limb([-8, -8, -18, -10 + k * 3], o.skin, 4.4); D.limb([8, -8, 18, -10 - k * 3], o.skin, 4.4); }
-      else { D.limb([-8, -2, -26, -14 - k * 10], o.skin, 4.6); D.limb([8, -2, 26, -14 + k * 10], o.skin, 4.6); }
-      T.face(0, -17, 1.05, o, time);
+      if (o.ring) { D.ell(0, 0, 24, 11, o.ring, 2.4); D.ell(0, -1, 12, 5, C.sky, 1.8); if (!T.heads) D.limb([-8, -8, -18, -10 + k * 3], o.skin, 4.4); if (!T.heads) D.limb([8, -8, 18, -10 - k * 3], o.skin, 4.4); }
+      else if (!T.heads) { D.limb([-8, -2, -26, -14 - k * 10], o.skin, 4.6); D.limb([8, -2, 26, -14 + k * 10], o.skin, 4.6); }
+      if (T.heads) D.at(0, 0, () => T.face(0, -17, 1.2, o, time), k * 0.1); else T.face(0, -17, 1.05, o, time);
     }); D.arc(0, 1, 26, 0.3, PI - 0.3, 0, 0); D.ctx().strokeStyle = FOAM; D.ctx().lineWidth = 3; D.ctx().stroke();
   }, { live: 1, foot: [40, 30] });
   kind('surfer', [-66, -96, 66, 30], (o, time) => { const t = time + o.p; D.soft([-60, 12, -40, -18, 0, -24, 44, -6, 60, 14, 0, 22], FOAM, 2.3); D.at(0, -16 + S(t * 2) * 4, () => { D.ell(0, 3, 38, 6, o.board, 2.4); T.person({ ...o.crew, act: 'dance', noShade: 1 }, time); }, S(t * 1.6) * 0.12); for (let i = 0; i < 5; i++) { const u = (t * 0.9 + i / 5) % 1; D.circ(-44 - u * 14, 2 - S(u * PI) * 22, 3.4, C.white, 1.3); } }, { live: 1, foot: [70, 40] });
@@ -134,7 +134,7 @@
   kind('carousel', [-128, -240, 128, 82], (o, t) => {
     T.prism(T.ring(94, 16), 0, 14, C.red, C.cream); const cols = [C.white, C.tan, C.sky, C.pink, C.yellow, C.white, C.sage, C.orange], list = [];
     for (let i = 0; i < 8; i++) { const a = t * 0.6 + (i / 8) * PI * 2; list.push({ u: Math.cos(a) * 72, v: S(a) * 72, i }); }
-    const horse = ({ u, v, i }) => on(u, v, 14, () => { const up = 16 + S(t * 2.6 + i * 1.7) * 9; D.limb([0, 0, 0, -122], C.yellow, 3); D.at(0, -up, () => { for (const x of [-11, -6, 8, 13]) D.limb([x, -8, x + 5, 5], cols[i], 3); D.rr(-17, -22, 34, 16, 8, cols[i], 2.2); D.soft([9, -16, 14, -40, 30, -36, 28, -26, 19, -24, 18, -12], cols[i], 2.2); D.line([10, -20, 12, -38], [C.red, C.bark][i % 2], 5); D.soft([-16, -20, -28, -14, -24, 2, -17, -8], [C.red, C.bark][i % 2], 1.8); D.rect(-6, -25, 13, 8, C.red, 1.8); D.circ(23, -33, 1.4, INK, 0); if (i % 2) { D.rr(-5, -42, 11, 18, 5, C.sky, 2); T.face(1, -50, 0.78, i, t); } }, 0, -S(t * 0.6 + (i / 8) * PI * 2) + Math.cos(t * 0.6 + (i / 8) * PI * 2) > 0 ? -1 : 1); });
+    const horse = ({ u, v, i }) => on(u, v, 14, () => { const up = 16 + S(t * 2.6 + i * 1.7) * 9; D.limb([0, 0, 0, -122], C.yellow, 3); D.at(0, -up, () => { for (const x of [-11, -6, 8, 13]) D.limb([x, -8, x + 5, 5], cols[i], 3); D.rr(-17, -22, 34, 16, 8, cols[i], 2.2); D.soft([9, -16, 14, -40, 30, -36, 28, -26, 19, -24, 18, -12], cols[i], 2.2); D.line([10, -20, 12, -38], [C.red, C.bark][i % 2], 5); D.soft([-16, -20, -28, -14, -24, 2, -17, -8], [C.red, C.bark][i % 2], 1.8); D.rect(-6, -25, 13, 8, C.red, 1.8); D.circ(23, -33, 1.4, INK, 0); if (i % 2) { if (T.heads) T.face(1, -39, 1, i, t); else { D.rr(-5, -42, 11, 18, 5, C.sky, 2); T.face(1, -50, 0.78, i, t); } } }, 0, -S(t * 0.6 + (i / 8) * PI * 2) + Math.cos(t * 0.6 + (i / 8) * PI * 2) > 0 ? -1 : 1); });
     list.sort((a, b) => a.u + a.v - b.u - b.v); list.filter((h) => h.u + h.v < 0).forEach(horse); T.prism(T.ring(22, 12), 14, 134, C.pink); for (let i = 0; i < 4; i++) D.circ(-15 + i * 10, -70 + (i % 2) * 14, 6, C.sky, 1.8); list.filter((h) => h.u + h.v >= 0).forEach(horse);
     const n = 16, top = P(0, 0, 206), rim = Array.from({ length: n }, (_, i) => { const a = t * 0.6 + (i / n) * PI * 2; return [Math.cos(a) * 104, S(a) * 104]; });
     rim.map((a, i) => [a, rim[(i + 1) % n], i]).sort((p, q) => p[0][0] + p[0][1] - q[0][0] - q[0][1]).forEach(([a, b, i]) => { D.poly([...F([...a, 142], [...b, 142]), ...top], i % 2 ? C.white : C.red, 2.2); if (a[0] + a[1] + b[0] + b[1] > 0) { const p = P(...a, 142), q = P(...b, 142); D.poly([...p, ...q, q[0], q[1] + 9, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 17, p[0], p[1] + 9], C.yellow, 1.8); } });
@@ -151,18 +151,18 @@
   }, { live: 1, foot: [184, 184] });
   kind('swingship', [-128, -200, 128, 48], (o, t) => {
     const a = S(t * 1.5) * 0.62; D.shade(0, 6, 90, 22); D.limb([-56, -12, 0, -178], C.plum, 7); D.limb([56, -12, 0, -178], C.plum, 7);
-    D.at(0, -178, () => { D.limb([0, 0, -46, 112], C.yellow, 3.4); D.limb([0, 0, 46, 112], C.yellow, 3.4); for (let i = 0; i < 5; i++) { const x = -44 + i * 22; T.face(x, 97, 0.86, i + 3, t); D.limb([x - 4, 112, x - 9, 88 - Math.abs(a) * 14], [C.red, C.sky, C.white][i % 3], 3); } D.soft([-88, 88, -60, 112, 60, 112, 88, 88, 62, 146, -62, 146], C.terra, 2.6); D.line([-62, 122, 62, 122], C.yellow, 4); D.puff(86, 90, 8, 8, 6, C.yellow, 2); }, a);
+    D.at(0, -178, () => { D.limb([0, 0, -46, 112], C.yellow, 3.4); D.limb([0, 0, 46, 112], C.yellow, 3.4); for (let i = 0; i < 5; i++) { const x = -44 + i * 22; T.face(x, 97 - (T.heads ? Math.abs(S(t * 3 + i)) * 4 : 0), 0.86, i + 3, t); if (!T.heads) D.limb([x - 4, 112, x - 9, 88 - Math.abs(a) * 14], [C.red, C.sky, C.white][i % 3], 3); } D.soft([-88, 88, -60, 112, 60, 112, 88, 88, 62, 146, -62, 146], C.terra, 2.6); D.line([-62, 122, 62, 122], C.yellow, 4); D.puff(86, 90, 8, 8, 6, C.yellow, 2); }, a);
     D.limb([-72, 18, 0, -178], C.plum, 7.5); D.limb([72, 18, 0, -178], C.plum, 7.5); D.circ(0, -178, 11, C.yellow, 2.6);
   }, { live: 1, foot: [150, 70] });
   kind('booth', [-60, -128, 60, 44], (o, t) => {
     T.box(62, 50, 0, 68, o.col, C.white); T.left(62, 50, () => { D.rect(6, -58, 50, 30, INK, 2); D.rect(4, -28, 54, 5, C.white, 1.8); D.rr(4, -20, 54, 15, 3, C.white, 1.8); D.text(o.text, 31, -12, 11, C.red); });
-    on(0, 24, 30, () => { const g = D.ctx(); g.save(); g.beginPath(); g.rect(-19, -30, 38, 32); g.clip(); D.at(0, 32, () => T.person({ ...o.vendor, noShade: 1 }, t)); g.restore(); });
+    on(0, 24, 30, () => { const g = D.ctx(); g.save(); g.beginPath(); g.rect(-19, -30, 38, 32); g.clip(); D.at(T.heads ? -10 : 0, T.heads ? 10 : 32, () => T.person({ ...o.vendor, noShade: 1 }, t), 0, T.heads ? 0.72 : 1); g.restore(); });
     for (let i = 0; i < 6; i++) { const a = -34 + i * 11.4; D.poly(F([a, -28, 86], [a + 11.4, -28, 86], [a + 11.4, 38, 70], [a, 38, 70]), i % 2 ? C.white : o.awn, 2); }
     if (o.pop) for (let i = 0; i < 6; i++) { const u = (t * 0.8 + i / 6) % 1; D.circ(-14 + i * 6 + u * 6, -88 - S(u * PI) * 28, 4.4, C.cream, 1.6); }
   }, { live: 1, foot: [68, 62] });
   kind('van', [-86, -124, 86, 56], (o, t) => {
     T.cached('van', [-86, -124, 86, 56], () => { D.shade(4, 8, 66, 24); T.box(104, 46, 10, 40, C.pink); T.box(76, 46, 40, 78, C.white, C.pink, -14, 0); on(-14, 0, 40, () => T.left(76, 46, () => { D.rect(10, -32, 50, 25, C.navy, 2.2); D.rect(6, -7, 58, 5, C.white, 1.8); })); T.right(104, 46, () => { D.poly([4, -39, 42, -39, 42, -44, 4, -44], C.sky, 2); D.circ(9, -22, 5, C.yellow, 2); D.circ(37, -22, 5, C.yellow, 2); }); for (const u of [-30, 34]) on(u, 23, 10, () => { D.circ(0, 0, 11, INK, 2); D.circ(0, 0, 5, C.white, 1.5); }); on(-14, 0, 78, () => { D.poly([-11, -8, 11, -8, 0, 14], C.tan, 2.3); D.puff(0, -18, 12, 9, 7, C.pink, 2.3); D.circ(2, -31, 4, C.red, 1.8); }); });
-    on(-18, 23, 44, () => { const g = D.ctx(); g.save(); g.beginPath(); g.rect(-16, -32, 32, 28); g.clip(); D.at(0, 30, () => T.person({ ...o.vendor, noShade: 1 }, t)); g.restore(); });
+    on(-18, 23, 44, () => { const g = D.ctx(); g.save(); g.beginPath(); g.rect(-16, -32, 32, 28); g.clip(); D.at(T.heads ? -15 : 0, T.heads ? 5 : 30, () => T.person({ ...o.vendor, noShade: 1 }, t), 0, T.heads ? 0.55 : 1); g.restore(); });
     for (let i = 0; i < 6; i++) { const a = -50 + i * 11.5; D.poly(F([a, 23, 78], [a + 11.5, 23, 78], [a + 11.5, 42, 68 + S(t * 3 + i)], [a, 42, 68 + S(t * 3 + i)]), i % 2 ? C.white : C.red, 1.9); }
   }, { live: 1, foot: [110, 56] });
   kind('tram', [-160, -128, 160, 104], (o, t) => {
@@ -174,7 +174,7 @@
   kind('balloon', [-86, -240, 86, 30], (o, t) => D.at(0, S(t * 0.7 + o.p) * 12, () => {
     const cs = [o.a, C.white, o.b, C.white, o.a]; D.line([-46, -92, -15, -14], INK, 2); D.line([46, -92, 15, -14], INK, 2); D.circ(0, -150, 76, o.a, 2.8);
     [76, 46, 16].forEach((w, i) => D.ell(0, -150, w, 76, cs[i], 2.4)); D.poly([-54, -97, 54, -97, 16, -58, -16, -58], o.a, 2.6); D.poly([-22, -97, 22, -97, 7, -58, -7, -58], o.b, 2.2);
-    D.at(0, 8, () => T.person({ ...o.crew, act: 'wave', noShade: 1 }, t), 0, 0.72); D.rr(-20, -16, 40, 28, 5, C.tan, 2.6); D.line([-19, -7, 19, -7], INK, 1.6); D.line([-19, 2, 19, 2], INK, 1.6);
+    D.at(0, T.heads ? -12 : 8, () => T.person({ ...o.crew, act: 'wave', noShade: 1 }, t), 0, 0.72); D.rr(-20, -16, 40, 28, 5, C.tan, 2.6); D.line([-19, -7, 19, -7], INK, 1.6); D.line([-19, 2, 19, 2], INK, 1.6);
   }), { live: 1 });
   kind('kite', [-70, -44, 60, 210], (o, t) => { const x = S(t * 1.3 + o.p) * 14, y = Math.cos(t * 1.7 + o.p) * 9; D.line([x, y, x * 0.4 - 14, y + 90, -40, 200], INK, 1.4); D.at(x, y, () => { D.poly([0, -32, 22, 0, 0, 34, -22, 0], o.col, 2.4); D.line([0, -31, 0, 33], INK, 1.6); D.line([-21, 0, 21, 0], INK, 1.6); const p = []; for (let i = 0; i < 7; i++) p.push(S(t * 5 + i) * 6, 34 + i * 9); D.line(p, INK, 1.8); for (let i = 1; i < 7; i += 2) D.poly([p[i * 2] - 6, p[i * 2 + 1] - 4, p[i * 2] + 6, p[i * 2 + 1] + 4, p[i * 2] + 6, p[i * 2 + 1] - 4, p[i * 2] - 6, p[i * 2 + 1] + 4], C.yellow, 1.4); }, 0.3 + S(t + o.p) * 0.15); }, { live: 1 });
 })();

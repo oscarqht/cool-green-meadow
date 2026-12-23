@@ -44,6 +44,11 @@ try {
   await page.mouse.move(700, 400); for (let i = 0; i < 9; i++) { await page.mouse.down(); await page.mouse.move(1400, 700, { steps: 4 }); await page.mouse.up(); await page.mouse.move(700, 400); } await page.waitForTimeout(600);
   const edge = await cam(page); assert.ok(edge.x === 0 && edge.y >= 0); step('panning stops at the map edge');
 
+  // Dragging above was the first gesture, so the music should be playing by now.
+  const level = () => page.evaluate(() => (Town.music.gain ? Town.music.gain.gain.value : 0)), music = () => page.getAttribute('#music', 'aria-pressed');
+  await page.waitForFunction(() => Town.music.state === 'running' && Town.music.gain.gain.value > 0.4, null, { timeout: 8000 }); assert.equal(await music(), 'true'); step('music starts after the first touch');
+  await page.click('#music'); await page.waitForTimeout(700); assert.ok((await level()) < 0.01); assert.equal(await music(), 'false'); await page.click('#music'); await page.waitForTimeout(1500); assert.ok((await level()) > 0.4); step('the music button mutes and unmutes');
+
   await goTo(page, 'duck'); let p = await spot(page, 'duck'); await page.mouse.move(...p); await page.mouse.down(); await page.mouse.move(p[0] + 60, p[1], { steps: 4 }); await page.waitForTimeout(120); await page.mouse.up(); assert.equal((await cam(page)).found, 0); step('a drag that starts on an object does not collect it');
   await goTo(page, 'duck'); p = await spot(page, 'duck'); await page.mouse.click(p[0] + 150, p[1] + 120); assert.equal((await cam(page)).found, 0); step('a wrong click changes nothing');
   await page.mouse.click(...p); await page.mouse.click(...p); assert.equal((await cam(page)).found, 1); assert.equal(await page.textContent('#count'), '1'); assert.ok(await page.locator('[data-item=duck].found').count()); step('a correct click counts once');

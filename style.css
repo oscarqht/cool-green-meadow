@@ -25,8 +25,13 @@ h1 { font-size: 25px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1
 #list .found canvas { opacity: .5; }
 #list .found::after { content: ""; position: absolute; right: -5px; top: -5px; width: 20px; height: 20px; border: 2.5px solid var(--line); border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); animation: stamp .42s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes stamp { from { transform: scale(2.4); opacity: 0; } }
-#restart, .actions button { min-height: 44px; padding: 8px 16px; background: var(--card); border: 3px solid var(--line); border-radius: 16px; }
-#restart:hover, .actions button:hover { background: #fff; }
+#restart, #music, .actions button { min-height: 44px; padding: 8px 16px; background: var(--card); border: 3px solid var(--line); border-radius: 16px; }
+#restart:hover, #music:hover, .actions button:hover { background: #fff; }
+.controls { display: flex; gap: 8px; }
+#music { display: grid; place-items: center; width: 48px; padding: 0; }
+#music[aria-pressed="true"] { background: var(--yellow); }
+#music[aria-pressed="true"]:hover { background: #ffdf6e; }
+#music[aria-pressed="true"] .slash { display: none; }
 .actions .go { background: var(--yellow); }
 .actions .go:hover { background: #ffdf6e; }
 
@@ -47,6 +52,7 @@ dialog p { margin-top: 8px; font-weight: 400; }
   h1 { font-size: 22px; }
 }
 @media (max-width: 720px) { #list { grid-template-columns: repeat(8, minmax(0, 56px)); } }
+@media (max-width: 370px) { h1 { font-size: 17px; } }
 @media (max-height: 480px) and (min-width: 560px) {
   #tray { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: 6px; }
   #list { grid-column: auto; grid-row: auto; grid-template-columns: repeat(16, minmax(0, 44px)); gap: 3px; }

@@ -125,7 +125,7 @@
     D.shade(4, 10, 74, 28);
     const post = (u, v, z) => D.limb(F([u, v, 0], [u, v, z]), C.white, 2.6);
     post(-52, -30, 120); post(52, -30, 120);
-    on(-4, -14, 0, () => T.person({ ...o.vendor, noShade: 1 }, t));
+    on(-4, -14, 0, () => D.at(T.heads ? 18 : 0, T.heads ? 3 : 0, () => T.person({ ...o.vendor, noShade: 1 }, t))); // a head stands where the awning leaves a gap
     T.cached('stall' + o.wares + o.col + o.seed, [-72, -64, 72, 56], () => {
       const r = T.rng(o.seed); T.box(108, 30, 0, 28, o.col, C.cream, 0, 14);
       on(0, 14, 0, () => T.left(108, 30, () => { for (let i = 1; i < 5; i++) D.line([i * 21.6, -25, i * 21.6, -3], INK, 2); }));
