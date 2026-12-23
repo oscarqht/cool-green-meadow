@@ -40,7 +40,7 @@ try {
 
   await page.evaluate(() => Town.game.center(2905, 1960));
   const a = await cam(page); await page.mouse.move(700, 400); await page.mouse.down(); await page.mouse.move(400, 250, { steps: 8 }); await page.waitForTimeout(150); await page.mouse.up();
-  const b = await cam(page); assert.ok(Math.abs(b.x - a.x - 300) < 25 && Math.abs(b.y - a.y - 150) < 25, JSON.stringify([a, b])); step('mouse drag pans the map');
+  const b = await cam(page); assert.ok(Math.abs((b.x - a.x) * a.scale - 300) < 25 && Math.abs((b.y - a.y) * a.scale - 150) < 25, JSON.stringify([a, b])); step('mouse drag pans the map');
   await page.mouse.move(700, 400); for (let i = 0; i < 9; i++) { await page.mouse.down(); await page.mouse.move(1400, 700, { steps: 4 }); await page.mouse.up(); await page.mouse.move(700, 400); } await page.waitForTimeout(600);
   const edge = await cam(page); assert.ok(edge.x === 0 && edge.y >= 0); step('panning stops at the map edge');
 

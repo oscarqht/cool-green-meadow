@@ -118,7 +118,7 @@
   for (let v = -1700; v > -3400; v -= 420) for (let u = 3110; u < 4640; u += 420) {
     if (!seen(u, v, 40)) continue;
     const theme = THEMES[b % 8], h = [128, 96, 150, 112][(b * 3) % 4], col = [C.white, C.terra, C.yellow, C.pink, C.sky, C.sage][(b * 5) % 6];
-    const o = { w: 300, d: 256, h, roof: 'flat', col, rc: [C.tan, C.sage, C.stone, C.pink][b % 4], trim: pick(r, ['#8fc0b6', '#9fbcd3', '#7fb0b8']), awn: hue(), shop: 3, seed: seed() }, base = put('house', u, v, o);
+    const o = { w: 300, d: 256, h, roof: 'flat', col, rc: [C.tan, C.sage, C.stone, C.pink][b % 4], trim: pick(r, [C.green, C.blue, C.red]), awn: hue(), shop: 3, seed: seed() }, base = put('house', u, v, o);
     const up = (k, a, c, q = {}, m = 0) => maybe(k, u + a, v + c, { z: h, base, ...q }, m), hid = (id, a, c) => put('item', u + a, v + c, { id, foot: [30, 30], z: h, base });
     if (b === 0) hid('gnome', 100, 88); if (b === 6) hid('cactus', 105, 60);
     if (theme === 'veg') { for (const [a, c] of [[-90, -80], [10, -80], [-90, 0], [10, 0], [-90, 76]]) up('veg', a, c, { seed: seed() }); up('tank', 105, -80); up('person', -30, 40, who('water')); up('person', 60, 40, who('water')); }
@@ -146,7 +146,7 @@
   for (let i = 0; i < 8; i++) { const u = rand(500, 1800), v = rand(-1500, 300); if (seen(u, v, -80) && zone(u, v) === 'hill') walk([u, v], [u + rand(120, 260), v], rand(20, 36), who(pick(r, ['walk', 'dogwalk']))); }
 
   // ---- Lanes: rows of houses fill whatever land is left
-  const WALLS = ['#fdf1dc', '#f9d6c8', '#fae5b9', '#dcebe8', '#f3c6b0', '#e6ebd0', '#fbead6', '#f8d5b0', '#d5e8df', '#f6d0c6'], ROOFS = [C.terra, '#e59d78', '#dd8f76', '#eba983', '#d78570', '#e39a83'];
+  const WALLS = [C.white, C.pink, C.yellow, C.sky, C.orange, C.sage, C.cream, C.tan, '#9bd8ee', '#f0857a'], ROOFS = [C.terra, '#cf5b36', '#9c3f35', '#e08a3c', C.green, C.blue];
   const ok = (u, v, w, d) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([a, c]) => zone(u + (a * w) / 2, v + (c * d) / 2) === 'lanes');
   const rows = [];
   for (let v = 940; v > -3900; v -= 345) {
@@ -155,7 +155,7 @@
       const w = rand(118, 188), d = rand(118, 146), cu = u + w / 2; u += w + rand(4, 12); run += w;
       if (run > 620) { run = 0; u += 178; }
       if (!ok(cu, v, w, d + 60) || !seen(cu, v, 130)) { prev = null; continue; }
-      const roof = pick(r, ['gable', 'gable', 'gable', 'hip', 'flat']), o = { w, d, h: rand(80, 136), roof, turn: r() < 0.4, chim: r() < 0.5 && roof === 'gable', shop: r() < 0.36 ? 1 + 2 * (r() < 0.5) : 0, awn: hue(), col: pick(r, WALLS), rc: pick(r, ROOFS), trim: pick(r, ['#8fc0b6', '#9fbcd3', '#b1cba3', '#7fb0b8', '#c3a9c9']), seed: seed() };
+      const roof = pick(r, ['gable', 'gable', 'gable', 'hip', 'flat']), o = { w, d, h: rand(80, 136), roof, turn: r() < 0.4, chim: r() < 0.5 && roof === 'gable', shop: r() < 0.36 ? 1 + 2 * (r() < 0.5) : 0, awn: hue(), col: pick(r, WALLS), rc: pick(r, ROOFS), trim: pick(r, [C.green, C.blue, C.dark, C.red, C.plum]), seed: seed() };
       const e = maybe('house', cu, v, o, 0); if (!e) { prev = null; continue; }
       rows.push(e);
       if (o.chim && r() < 0.7) { const [x, y] = T.chimneyTop(o); sky.push({ ...make('smoke', cu, v, { p: r() }), x: e.x + x, y: e.y + y }); }
@@ -190,28 +190,39 @@
 
   // ---- Ground
   const R = (u0, v0, u1, v1, fill, lw = 0) => D.poly(F([u0, v0], [u1, v0], [u1, v1], [u0, v1]), fill, lw);
-  const PAVE = { quay: '#dccfc6', market: '#ecd9c6', roofs: '#e6d8cc', lanes: '#ead8c6', fair: '#f2d9c4', promenade: '#f3cfbf', beach: C.sand, point: '#d3cfbe', hill: '#bdd48b', sea: '#6fc0c4' };
+  const PAVE = { quay: '#c9bfc4', market: '#f4c98c', roofs: '#e7b48c', lanes: '#eebb80', fair: '#f3b3a0', promenade: '#ec9a72', beach: C.sand, point: '#a9a3ab', hill: '#1fae78', sea: '#38a5d3' };
   const specks = [], rs = T.rng(77);
   for (let i = 0; i < 9000; i++) { const x = rs() * W, y = rs() * H, z = zone(...uv(x, y)); if (z !== 'sea') specks.push([x, y, z, rs()]); }
   const waves = (T.waves = []); for (let i = 0; i < 620; i++) { const x = rs() * W, y = rs() * H, [u, v] = uv(x, y); if ((u > SEA + 80 || v > QUAY + 80) && !PIERS.some(([p, len]) => Math.abs(u - p) < 90 && v < QUAY + len + 30)) waves.push([x, y, rs() * 6, 12 + rs() * 16]); }
+  // Rounded lawns tucked into the open corners of town.
+  const GREENS = []; for (let i = 0; i < 900 && GREENS.length < 90; i++) { const u = rs() * 4700, v = rs() * 5000 - 3900, a = 46 + rs() * 74, c = 40 + rs() * 50, z = zone(u, v), q = 1.15; if ((z === 'lanes' || z === 'roofs' || z === 'market') && seen(u, v, 0) && [[-q, -q], [q, -q], [-q, q], [q, q]].every(([m, n]) => zone(u + a * m, v + c * n) === z) && !GREENS.some((g) => Math.hypot(g[0] - u, g[1] - v) < 230)) GREENS.push([u, v, a, c]); }
+  const PATHS = [[[1980, -300], [1500, -330], [1180, -280], [1000, -60], [830, 130]], [[1500, -330], [1560, -560], [1400, -1000], [1500, -1500]], [[1500, -330], [1560, -60], [1600, 90]]], KNOLLS = [[760, -80, 460, 420], [1580, -760, 290, 260], [1640, 170, 200, 170]];
+  const within = ([a, b, m, n], u, v) => ((u - a) / m) ** 2 + ((v - b) / n) ** 2 < 1;
+  const onPath = (u, v) => { const [x, y] = P(u, v); return PATHS.some((p) => p.some((q, i) => { if (!i) return false; const [ax, ay] = P(...p[i - 1]), [bx, by] = P(...q), dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(ax + dx * k - x, ay + dy * k - y) < 21; })); };
+  // Shadows are the ground's own colour darkened once, so overlapping ones stay a single flat patch.
+  T.shadeAt = (u, v, base) => {
+    const z = zone(u, v), pier = z === 'sea' && PIERS.some(([p, len]) => Math.abs(u - p) < 54 && v < QUAY + len);
+    const col = base && base.rc ? base.rc : pier ? C.tan : z === 'hill' ? (onPath(u, v) ? C.tan : KNOLLS.some((q) => within(q, u, v)) ? '#0b9466' : PAVE.hill) : z === 'point' ? (u < 5400 && v < 1500 ? '#1fae78' : C.grey) : GREENS.some((q) => within(q, u, v)) ? '#1fae78' : PAVE[z];
+    return T.mix(col, '#1c1028', 0.24);
+  };
+  for (const o of T.list) o.tone = T.shadeAt(o.u, o.v, o.z ? o.base : 0);
   T.ground = (x0, y0, x1, y1) => {
     const near = (x, y, m = 40) => x > x0 - m && x < x1 + m && y > y0 - m && y < y1 + m;
     D.rect(x0, y0, x1 - x0, y1 - y0, PAVE.sea, 0);
-    R(-900, QUAY + 620, 7600, 7000, '#58afb8'); R(SEA + 520, -6000, 9000, 7000, '#58afb8');
-    for (const [x, y, p, w] of waves) if (near(x, y, 90)) { D.ell(x + 30, y + 14, w * 1.5, 3.4, 'rgba(58,145,158,.28)', 0); D.ell(x - 26, y - 16, w, 2.6, 'rgba(190,236,230,.4)', 0); }
+    R(-900, QUAY + 620, 7600, 7000, '#2588ba'); R(SEA + 520, -6000, 9000, 7000, '#2588ba');
     const shore = (d) => { const p = []; for (let v = -4300; v <= QUAY + d * 0.4; v += 60) p.push(...P(SEA + d + S(v * 0.012) * 22, v)); return p; };
-    D.poly([...shore(110), ...P(4800, QUAY + 60), ...P(4800, -4300)], '#9fdad8', 0); D.poly([...shore(38), ...P(4800, QUAY + 20), ...P(4800, -4300)], FOAMY, 0); D.poly([...shore(0), ...P(4800, QUAY), ...P(4800, -4300)], C.sand, 3);
+    D.poly([...shore(38), ...P(4800, QUAY + 20), ...P(4800, -4300)], FOAMY, 0); D.poly([...shore(0), ...P(4800, QUAY), ...P(4800, -4300)], C.sand, 3);
     for (const z of [...ZONES].reverse()) if (z[0] !== 'beach' && z[0] !== 'point') R(z[1] - (z[0] === 'lanes' ? 900 : 0), z[2], z[3], z[4], PAVE[z[0]], z[0] === 'lanes' ? 0 : 2.6);
     // Hill
     const blob = (u, v, a, c, col, lw) => { const p = []; for (let i = 0; i < 18; i++) { const q = (i / 18) * 6.283, k = 1 + S(i * 2.3 + u) * 0.09; p.push(...P(u + Math.cos(q) * a * k, v + S(q) * c * k)); } D.soft(p, col, lw); };
-    blob(760, -80, 460, 420, '#c9dd98', 1.4); blob(760, -80, 330, 300, '#d5e5a8', 1.4); blob(1580, -760, 290, 260, '#c9dd98', 1.4); blob(1640, 170, 200, 170, '#c9dd98', 1.4);
-    for (const c of [['#d9c49d', 46], [C.cream, 42]]) { D.line(F([1980, -300], [1500, -330], [1180, -280], [1000, -60], [830, 130]), ...c); D.line(F([1500, -330], [1560, -560], [1400, -1000], [1500, -1500]), ...c); D.line(F([1500, -330], [1560, -60], [1600, 90]), ...c); }
-    blob(1330, -40, 128, 116, PAVE.sea, 2.4); blob(1330, -40, 96, 86, '#8bd0d0', 0);
+    blob(760, -80, 460, 420, '#0b9466', 0); blob(1580, -760, 290, 260, '#0b9466', 0); blob(1640, 170, 200, 170, '#0b9466', 0);
+    for (const c of [[INK, 63.5], [C.tan, 42]]) for (const p of PATHS) D.line(F(...p), ...c);
+    blob(1330, -40, 128, 116, PAVE.sea, 2.4);
     // Rocky point
-    const rocks = []; for (let i = 0; i <= 12; i++) rocks.push(...P(4800 + i * 56, QUAY + 30 + (i % 2) * 34)); for (let i = 1; i <= 12; i++) rocks.push(...P(SEA + 30 + (i % 2) * 30, QUAY - i * 46)); D.poly([...rocks, ...P(4800, 1010)], C.grey, 3); R(4815, 1030, 5400, 1500, '#c3d893', 1.8);
+    const rocks = []; for (let i = 0; i <= 12; i++) rocks.push(...P(4800 + i * 56, QUAY + 30 + (i % 2) * 34)); for (let i = 1; i <= 12; i++) rocks.push(...P(SEA + 30 + (i % 2) * 30, QUAY - i * 46)); D.poly([...rocks, ...P(4800, 1010)], C.grey, 3); R(4815, 1030, 5400, 1500, '#1fae78', 2.4);
     // Quay wall, piers
-    D.poly(F([900, QUAY, 0], [4800, QUAY, 0], [4800, QUAY, -30], [900, QUAY, -30]), '#cdb8a8', 2.2); R(900, QUAY - 26, 4800, QUAY, C.stone, 2.4);
-    for (let u = 900; u < 4800; u += 78) { const [x, y] = P(u, QUAY); if (near(x, y)) { D.line(F([u, QUAY - 26], [u, QUAY]), INK, 1.6); for (let q = 0; q < 6; q++) { const a = u + (q % 3) * 26 + (q > 2 ? 12 : 0), z = q > 2 ? -16 : -2; D.poly(F([a + 1, QUAY, z], [a + 24, QUAY, z], [a + 24, QUAY, z - 12], [a + 1, QUAY, z - 12]), ['#dccabb', '#c9b5a7', '#e4d4c4', '#d2bfb4'][(q + Math.round(u / 78)) % 4], 1.2); } } }
+    D.poly(F([900, QUAY, 0], [4800, QUAY, 0], [4800, QUAY, -30], [900, QUAY, -30]), '#9c8f98', 2.2); R(900, QUAY - 26, 4800, QUAY, C.stone, 2.4);
+    for (let u = 900; u < 4800; u += 78) { const [x, y] = P(u, QUAY); if (near(x, y)) { D.line(F([u, QUAY - 26], [u, QUAY]), INK, 1.6); for (let q = 0; q < 6; q++) { const a = u + (q % 3) * 26 + (q > 2 ? 12 : 0), z = q > 2 ? -16 : -2; D.poly(F([a + 1, QUAY, z], [a + 24, QUAY, z], [a + 24, QUAY, z - 12], [a + 1, QUAY, z - 12]), '#b9aeb5', 1.2); } } }
     for (const [u, len] of PIERS) {
       const a = u - 52, c = u + 52, e = QUAY + len; for (let v = QUAY + 40; v <= e; v += 90) D.limb(F([a + 4, v, 0], [a + 4, v, -34]), C.brown, 7);
       D.poly(F([a, e, 0], [c, e, 0], [c, e, -14], [a, e, -14]), C.brown, 2.4); D.poly(F([c, QUAY, 0], [c, e, 0], [c, e, -14], [c, QUAY, -14]), C.bark, 2.4); R(a, QUAY - 2, c, e, C.tan, 2.8);
@@ -219,28 +230,28 @@
     }
     // Paving: square flags in busy places, cobbles in the lanes, boards on the promenade
     const [ua] = uv(x0, y0), [ub] = uv(x1, y1), [, va] = uv(x1, y0), [, vb] = uv(x0, y1), hash = (a, b) => { const q = S(a * 12.99 + b * 78.23) * 43758.5; return q - Math.floor(q); };
-    // Rounded stones laid in staggered rows, each a slightly different warm tone.
-    const cobble = (z, s, tones) => {
+    // A few clusters of rounded stones, all in one colour per district.
+    const cobble = (z, s, tone) => {
       const [, u0, v0, u1, v1] = ZONES.find((q) => q[0] === z);
       for (let j = Math.floor(Math.max(v0, va - s) / s); j * s < Math.min(v1, vb + s); j++) for (let i = Math.floor(Math.max(u0, ua - s) / s) - 1; i * s < Math.min(u1, ub + s); i++) {
-        const k = hash(i, j), e = 1.6 + k * 1.6, a = Math.max(u0, i * s + (j % 2 ? s / 2 : 0) + e), c = Math.min(u1, i * s + (j % 2 ? s / 2 : 0) + s - hash(j, i) * 2.4), b = Math.max(v0, j * s + e), d = Math.min(v1, j * s + s - hash(i + 9, j) * 2.4);
+        if (hash(Math.floor(i / 3) + 5, Math.floor(j / 2)) > 0.2 || hash(i + 2, j + 7) > 0.72) continue; const k = hash(i, j), e = 2.4 + k * 1.6, a = Math.max(u0, i * s + (j % 2 ? s / 2 : 0) + e), c = Math.min(u1, i * s + (j % 2 ? s / 2 : 0) + s - hash(j, i) * 2.4), b = Math.max(v0, j * s + e), d = Math.min(v1, j * s + s - hash(i + 9, j) * 2.4);
         if (c - a < 5 || d - b < 5) continue; const [x, y] = P((a + c) / 2, (b + d) / 2);
         if (!near(x, y, s) || zone((a + c) / 2, (b + d) / 2) !== z) continue;
-        const m = s * 0.2; D.soft(F([a + m, b], [c - m, b], [c, b + m], [c, d - m], [c - m, d], [a + m, d], [a, d - m], [a, b + m]), tones[Math.floor(hash(j + 3, i) * tones.length)], 0);
+        const m = s * 0.26; D.soft(F([a + m, b], [c - m, b], [c, b + m], [c, d - m], [c - m, d], [a + m, d], [a, d - m], [a, b + m]), tone, 0);
       }
     };
-    cobble('quay', 44, ['#eae0d7', '#e4d8d0', '#efe6dc', '#e2d9d6']); cobble('market', 38, ['#f8ead8', '#f5e3d2', '#fbf0e0', '#f3dfd3', '#f7e8da']); cobble('lanes', 34, ['#f6e8d6', '#f3e2d2', '#f9eddd', '#f0ddd0']);
-    cobble('fair', 48, ['#fce9d3', '#f9e2d2', '#fdefdc', '#f8dcd0']); cobble('promenade', 40, ['#fbdfd1', '#f8d8ca', '#fce6d8']); cobble('roofs', 46, ['#f2e8dc', '#eee1d6', '#f5ede1']);
-    for (const du of [-16, 16]) { D.line(F([4785 + du, -4200], [4785 + du, 1168]), '#b79d92', 5); D.line(F([4785 + du, -4200], [4785 + du, 1168]), C.stone, 2); }
-    D.line(F([4866, -4200, 26], [4866, 1000, 26]), T.edge(C.white), 5.4); D.line(F([4866, -4200, 26], [4866, 1000, 26]), C.white, 3); for (let v = -4000; v < 1000; v += 44) { const [x, y] = P(4866, v); if (near(x, y)) D.limb(F([4866, v, 0], [4866, v, 26]), C.white, 2.6); }
+    cobble('quay', 44, '#d8d0d4'); cobble('market', 38, '#f9d9a6'); cobble('lanes', 34, '#f5cb97');
+    cobble('fair', 48, '#f9c7b7'); cobble('promenade', 40, '#f3ae8a'); cobble('roofs', 46, '#efc6a3');
+    for (const [u, v, a, c] of GREENS) { const [x, y] = P(u, v); if (!near(x, y, 260)) continue; blob(u, v, a, c, '#1fae78', 2.4); }
+    for (const du of [-16, 16]) { D.tube(F([4785 + du, -4200], [4785 + du, 1168]), C.stone, 2.4); }
+    D.tube(F([4866, -4200, 26], [4866, 1000, 26]), C.white, 3); for (let v = -4000; v < 1000; v += 44) { const [x, y] = P(4866, v); if (near(x, y)) D.limb(F([4866, v, 0], [4866, v, 26]), C.white, 2.6); }
     for (const [x, y, z, k] of specks) {
       if (!near(x, y, 12)) continue;
-      if (z === 'lanes') { if (k < 0.16) { D.line([x - 3, y - 5, x, y, x + 1, y - 7, x + 3, y, x + 6, y - 4], '#adc286', 1.6); if (k < 0.07) D.bloom(x + 2, y - 7, 2.4, T.BLOOM[Math.floor(k * 100)]); } }
-      else if (z === 'hill') { if (k < 0.66) D.line([x - 4, y - 7, x - 1, y, x + 1, y - 9, x + 3, y, x + 7, y - 6], '#98ba6b', 1.8); else for (const [a, b] of [[0, 0], [9, 4], [-6, 6]]) D.bloom(x + a, y + b, 3.2, k < 0.78 ? C.white : k < 0.88 ? C.yellow : '#f3a3bb'); }
-      else if (z === 'beach') { if (k < 0.8) D.circ(x, y, 1.6, '#e4c48f', 0); else if (k < 0.9) D.line([x - 7, y, x, y - 3, x + 7, y], '#e4c48f', 2); else D.arc(x, y, 5, Math.PI, 0, k < 0.95 ? C.pink : C.white, 1.4); }
-      else if (z === 'quay') { if (k < 0.3) D.ell(x, y, 12 + k * 20, 5 + k * 6, 'rgba(170,214,216,.4)', 0); else if (k < 0.4) D.line([x - 8, y, x + 8, y - 2], '#c5b5aa', 2); }
-      else if (z !== 'point' && k < 0.12) D.circ(x, y, 2, ['#f3a3bb', '#f8d782', '#a3d3dc'][Math.floor(k * 25)], 0);
+      if (z === 'lanes') { if (k < 0.16) { D.line([x - 3, y - 5, x, y, x + 1, y - 7, x + 3, y, x + 6, y - 4], '#0b8c60', 2.4); if (k < 0.07) D.bloom(x + 2, y - 7, 2.4, T.BLOOM[Math.floor(k * 100)]); } }
+      else if (z === 'hill') { if (k < 0.66) D.line([x - 4, y - 7, x - 1, y, x + 1, y - 9, x + 3, y, x + 7, y - 6], '#0a7d56', 2.4); else for (const [a, b] of [[0, 0], [9, 4], [-6, 6]]) D.bloom(x + a, y + b, 3.2, k < 0.78 ? C.white : k < 0.88 ? C.yellow : '#f0708c'); }
+      else if (z === 'beach') { if (k < 0.8) continue; if (k < 0.9) D.line([x - 7, y, x, y - 3, x + 7, y], '#dfab55', 2); else D.arc(x, y, 5, Math.PI, 0, k < 0.95 ? C.pink : C.white, 1.4); }
+      else if (z === 'quay') { if (k < 0.1) D.line([x - 8, y, x + 8, y - 2], '#9c8f98', 2.4); }
     }
   };
-  const FOAMY = '#f0faf5', g = (c, w) => { const x = D.ctx(); x.strokeStyle = c; x.lineWidth = w; x.stroke(); };
+  const FOAMY = '#f4fcff', g = (c, w) => { const x = D.ctx(); x.strokeStyle = c; x.lineWidth = w; x.stroke(); };
 })();
