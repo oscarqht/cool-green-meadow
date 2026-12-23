@@ -1,0 +1,15 @@
+{
+  "name": "saltwhistle-bay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A seaside hidden-object game",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/world.test.mjs",
+    "test:play": "node tests/play.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
