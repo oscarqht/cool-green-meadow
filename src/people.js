@@ -213,7 +213,7 @@
     D.soft([-w * 0.76, up, w * 0.76, up, w * 1.12, -57, w * 1.08, -48.6, j, chin, -j, chin, -w * 1.08, -48.6, -w * 1.12, -57], o.skin, 2);
     D.line([-w * 1.06, -53.4, -w * 0.94, -51.6], INK, 1.3);
     // Face: eyes follow whatever catches their attention, with a blink now and then.
-    const u = (t * 0.27) % 1, lid = u > 0.955 ? Math.max(0.1, Math.abs(u - 0.9775) / 0.0225) : 1, gx = Math.max(-1, Math.min(1, S(t * 0.55 + q.phase) * 3)), lift = pulse(t + q.phase, 5.7, 0.2) * 1.2, red = T.mix(o.skin, '#e03a30', 0.32);
+    const u = (t * 0.27) % 1, lid = o.calm ? 0.1 : u > 0.955 ? Math.max(0.1, Math.abs(u - 0.9775) / 0.0225) : 1, gx = Math.max(-1, Math.min(1, S(t * 0.55 + q.phase) * 3)), lift = pulse(t + q.phase, 5.7, 0.2) * 1.2, red = T.mix(o.skin, '#e03a30', 0.32);
     D.ell(-2.6, -48.4, 2.7, 1.8, red, 0); D.ell(w * 0.92, -48.4, 1.5, 1.6, red, 0);
     if (o.beard && !child) D.soft([-w * 1.1, -55, -w * 0.72, -49, 0, -48.6, 5, -49.6, w * 0.8, -48.8, w * 1.12, -52, w * 1.02, -42, 3, chin + 5.4, -5, chin + 3.6, -w * 1.06, -45], hair, 1.9);
     for (const [x, rx] of [[0.1, 2.5], [7.3, 2.1]]) {
@@ -250,6 +250,7 @@
     else if (h === 'helmet') { D.soft([-12.6, -58.4, -13, -70, -3, -75.6, 7, -74, 13.4, -64, 12.4, -58.4], C.yellow, 2); D.soft([-14.4, -57, -14.4, -61, 0, -60, 17, -61.4, 18, -57.4, 0, -57], C.yellow, 1.9); D.line([-1, -74, 1.4, -67.6, 1.8, -61.6], INK, 1.5, 60); }
     else if (h === 'party') { D.soft([-9, -60, -1.4, -82, 1.4, -82, 9.6, -61, 0, -58.6], C.pink, 2); D.line([-5.6, -66, 0, -64.4, 6.6, -66.4], C.white, 2.4, 60); D.line([-3.2, -73, 0, -72, 3.4, -73.2], C.white, 2.2, 60); D.circ(0, -82, 3.4, C.yellow, 1.7); }
   }
+  T.headOf = head; T.traitsOf = traitsOf;
   // Just a head, for people seen in windows, on rides and in the water. (x, y) is the centre of the face.
   const EXTRAS = SKIN.flatMap((skin, i) => [0, 1].map((n) => ({ skin, hair: HAIR[(i * 2 + n * 3) % 6], hat: ['', 'long', '', 'bun', ''][(i + n) % 5], p: i * 1.37 + n * 0.61 + 0.2, act: n ? 'wave' : '' })));
   T.face = (x, y, size, who, t, dir = 1) => { const o = typeof who === 'number' ? EXTRAS[who % EXTRAS.length] : who, q = traitsOf(o); D.at(x, y, () => D.at(0, 52, () => head(o, t + o.p, q, o.hat === 'long' || o.hat === 'bun' ? o.hat : q.style, false)), 0, dir * size, size); };

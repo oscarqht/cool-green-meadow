@@ -182,6 +182,13 @@
   [[700, 420, C.red, C.yellow], [2480, 640, C.sky, C.orange], [5750, 2750, C.pink, C.sage], [330, 3330, C.green, C.yellow]].forEach(([x, y, a, c], i) => sky.push({ ...make('balloon', 0, 0, { a, b: c, p: i, crew: who('wave') }), x, y }));
   [[1560, 420, C.red], [1020, 820, C.sky], [2050, 330, C.pink], [5230, 2050, C.yellow], [4700, 2650, C.orange]].forEach(([x, y, col], i) => sky.push({ ...make('kite', 0, 0, { col, p: i }), x, y }));
 
+  // ---- Breathing room. Where people stand shoulder to shoulder, every other one goes home; quiet streets keep everybody.
+  // This runs last so that thinning a crowd never shifts a building or a hidden object.
+  { const ROOM = 72, kept = [], near = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.5) < ROOM, crowded = new Set(list.filter((e) => e.k === 'person' && e.act !== 'sip' && (kept.some((q) => near(e, q)) || !kept.push(e))));
+    for (let i = list.length; i--;) if (crowded.has(list[i])) list.splice(i, 1); }
+  // Balloons, leads and bubbles reach further out from a head than from a full figure. Set after placement for the same reason.
+  if (T.heads) for (const e of [...list, ...movers]) if (e.k === 'person') e.b = [-75, -168, 112, 46];
+
   // ---- Painter's order, solved once. Moving things find their slot each frame.
   const order = [], mark = new Set(), byDepth = [...list].sort((a, c) => a.u + a.v - c.u - c.v);
   const meet = (a, c) => a.x + a.b[0] < c.x + c.b[2] && a.x + a.b[2] > c.x + c.b[0] && a.y + a.b[1] < c.y + c.b[3] && a.y + a.b[3] > c.y + c.b[1];

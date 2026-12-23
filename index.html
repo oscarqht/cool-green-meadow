@@ -19,7 +19,10 @@
       <p id="progress"><strong><span id="count">0</span> of <span id="total">16</span></strong> found<span class="track"><span id="bar"></span></span></p>
     </header>
     <ul id="list"></ul>
-    <button id="restart" type="button">Restart</button>
+    <div class="controls">
+      <button id="music" type="button" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 17V5l11-2v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.4" cy="17.4" rx="3.4" ry="2.8" fill="currentColor"/><ellipse cx="17.4" cy="15.4" rx="3.4" ry="2.8" fill="currentColor"/><path class="slash" d="M3 3l18 18" fill="none" stroke="#dd4632" stroke-width="3.2" stroke-linecap="round"/></svg></button>
+      <button id="restart" type="button">Restart</button>
+    </div>
   </section>
 
   <dialog id="again" aria-labelledby="again-title">
@@ -38,9 +41,11 @@
   <script src="src/iso.js"></script>
   <script src="src/items.js"></script>
   <script src="src/people.js"></script>
+  <script src="src/heads.js"></script>
   <script src="src/props.js"></script>
   <script src="src/sea.js"></script>
   <script src="src/world.js"></script>
   <script src="src/game.js"></script>
+  <script src="src/music.js"></script>
 </body>
 </html>

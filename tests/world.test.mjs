@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const FILES = ['ink', 'iso', 'items', 'people', 'props', 'sea', 'world'].map((f) => require.resolve(`../src/${f}.js`));
+const FILES = ['ink', 'iso', 'items', 'people', 'heads', 'props', 'sea', 'world'].map((f) => require.resolve(`../src/${f}.js`));
 function load() { for (const f of FILES) { delete require.cache[f]; require(f); } return globalThis.Town; }
 const T = load();
+require('../src/music.js'); const TUNE = T.tune;
 
 test('the map spans many desktop screens', () => assert.ok((T.W * T.H) / (1280 * 700) > 20));
 
@@ -26,4 +27,23 @@ test('objects are spread out', () => {
 test('the town is identical on every visit', () => {
   const key = (w) => JSON.stringify(w.list.map((o) => [o.k, o.x, o.y]));
   const first = key(T); assert.equal(key(load()), first);
+});
+
+test('crowds leave elbow room and vendors, walkers and passers-by are all still in town', () => {
+  const people = T.list.filter((o) => o.k === 'person' && o.act !== 'sip');
+  assert.ok(people.length > 400, `${people.length} people`);
+  for (const [i, a] of people.entries()) for (const b of people.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, (a.y - b.y) * 1.5) >= 72, `${a.act} and ${b.act} at ${Math.round(a.x)}, ${Math.round(a.y)}`);
+});
+
+test('the background tune is complete, never clips and loops without a click', () => {
+  const { MELODY, CHORDS, BARS, LENGTH, RATE, mix } = TUNE;
+  assert.equal(MELODY.length, BARS); assert.equal(CHORDS.length, BARS); for (const bar of MELODY) assert.equal(bar.length, 8, bar.join(' '));
+  let made; for (const step of mix()) made = step;
+  for (const side of made) {
+    let peak = 0, jump = 0; for (let i = 0; i < LENGTH; i++) { peak = Math.max(peak, Math.abs(side[i])); if (i) jump = Math.max(jump, Math.abs(side[i] - side[i - 1])); }
+    assert.ok(peak > 0.3 && peak < 1.9, `peak ${peak}`); // played back at half volume
+    assert.ok(Math.abs(side[0] - side[LENGTH - 1]) <= jump * 0.5, 'seam');
+    for (let b = 0; b < BARS; b++) { let sum = 0; const n = Math.floor(LENGTH / BARS); for (let i = b * n; i < (b + 1) * n; i++) sum += side[i] ** 2; assert.ok(Math.sqrt(sum / n) > 0.04, `bar ${b + 1} is silent`); }
+  }
+  assert.ok(LENGTH / RATE > 60);
 });
