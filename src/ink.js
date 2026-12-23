@@ -122,5 +122,7 @@
   });
   // Drawable kinds: b = bounds [left, top, right, bottom], c = cacheable still image, d = draw.
   T.K = {};
+  // Marks something that makes a sound when tapped: its voice, then an oval around it. Only noticed while a tap is being looked up.
+  T.probe = null; T.spot = (...mark) => { if (T.probe) T.probe(...mark); };
   T.kind = (name, b, d, opt = {}) => { T.K[name] = { b, d, ...opt }; };
 })();

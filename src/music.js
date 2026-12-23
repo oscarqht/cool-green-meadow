@@ -67,7 +67,7 @@
     }
     yield [left, right];
   }
-  T.tune = { RATE, LENGTH, BARS, MELODY, CHORDS, mix };
+  T.tune = { RATE, LENGTH, BARS, MELODY, CHORDS, VOICES, mix };
   if (!globalThis.document) return;
 
   // ---- Playback: browsers only allow sound after the first tap, click or key press

@@ -5,7 +5,7 @@
   const CHUNK = 512, START = [2905, 1960], calm = matchMedia('(prefers-reduced-motion: reduce)');
   const view = { x: 0, y: 0, w: 0, h: 0, scale: 1 }, found = new Map(), puffs = [];
   const glide = { x: 0, y: 0 }, push = { x: 0, y: 0 }; // wheel distance still to travel, and eased arrow-key speed
-  let ratio = 1, k = 1, clock = 0, last = 0, vx = 0, vy = 0, won = 0, slow = 0, winTimer = 0;
+  let ratio = 1, k = 1, clock = 0, last = 0, vx = 0, vy = 0, won = 0, slow = 0, winTimer = 0, scene = []; // scene: everything on screen, furthest first
 
   // ---- Offscreen art, kept most-recently-used first
   function cache(limit) {
@@ -17,7 +17,7 @@
     const c = document.createElement('canvas'), before = D.ctx(); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
     const g = c.getContext('2d'); g.scale(k, k); g.translate(-x, -y); D.use(g); fn(); if (before) D.use(before); return c;
   }
-  T.cached = (key, b, fn) => { const c = art.get(key, () => paint(b[0], b[1], b[2] - b[0], b[3] - b[1], fn)); const g = D.ctx(), m = g.getTransform();
+  T.cached = (key, b, fn) => { if (T.probe) { fn(); return; } const c = art.get(key, () => paint(b[0], b[1], b[2] - b[0], b[3] - b[1], fn)); const g = D.ctx(), m = g.getTransform();
     if (m.b || Math.abs(m.a - k) > 1e-6 || Math.abs(m.d - k) > 1e-6) { g.drawImage(c, b[0], b[1], c.width / k, c.height / k); return; }
     const x = m.e + b[0] * k + m.c * b[1]; g.setTransform(1, 0, m.c / k, 1, m.c ? x : Math.round(x), Math.round(m.f + b[1] * k)); g.drawImage(c, 0, 0); g.setTransform(m); // whole pixels keep flat colours crisp
   };
@@ -37,14 +37,14 @@
   // ---- Drawing
   const inView = (o, m = 0) => o.x + o.b[2] > view.x - m && o.x + o.b[0] < view.x + view.w + m && o.y + o.b[3] > view.y - m && o.y + o.b[1] < view.y + view.h + m;
   function draw(o, t) {
-    const kind = K[o.k]; D.tone = o.tone || T.shadeAt(o.u, o.v);
-    main.save(); main.translate(o.x, o.y + (o.float ? S(t * 1.6) * 3 : 0));
-    if (o.float) { D.ell(0, 14, 24 + S(t * 2) * 2, 8, 0, 0); main.strokeStyle = '#ffffff'; main.lineWidth = 3; main.stroke(); }
+    const kind = K[o.k], g = D.ctx(); D.tone = o.tone || T.shadeAt(o.u, o.v);
+    g.save(); g.translate(o.x, o.y + (o.float ? S(t * 1.6) * 3 : 0));
+    if (o.float) { D.ell(0, 14, 24 + S(t * 2) * 2, 8, 0, 0); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke(); }
     if (kind.still) {
-      if (kind.sway) main.transform(1, 0, (S(t * 1.1 - o.x * 0.006) + S(t * 2.3 - o.x * 0.011) * 0.4) * kind.sway, 1, 0, 0); // a breeze crossing the map
+      if (kind.sway) g.transform(1, 0, (S(t * 1.1 - o.x * 0.006) + S(t * 2.3 - o.x * 0.011) * 0.4) * kind.sway, 1, 0, 0); // a breeze crossing the map
       T.cached(o.k + kind.still(o) + D.tone, o.b, () => kind.d(o)); if (kind.over) kind.over(o, t);
     } else kind.d(o, t);
-    main.restore();
+    g.restore();
   }
   function place(m, t) {
     const len = Math.hypot(m.to[0] - m.a[0], m.to[1] - m.a[1]), run = ((t + m.start) * m.speed) / len, leg = Math.floor(run) % 2, f = leg ? 1 - (run % 1) : run % 1;
@@ -87,8 +87,9 @@
     const seen = T.list.filter((o) => inView(o)), slots = new Map();
     const moving = T.movers.filter((m) => { place(m, t); return inView(m); }).sort((a, b) => a.u + a.v - b.u - b.v);
     for (const m of moving) { let s = -1; seen.forEach((o, i) => { if (T.meet(o, m) && T.behind(o, m)) s = i; }); if (!slots.has(s)) slots.set(s, []); slots.get(s).push(m); }
-    (slots.get(-1) || []).forEach((m) => draw(m, t)); seen.forEach((o, i) => { draw(o, t); if (slots.has(i)) slots.get(i).forEach((m) => draw(m, t)); });
-    for (const o of T.sky) { if (o.rad) { const a = t * o.spin + o.at; o.x = o.cx + Math.cos(a) * o.rad; o.y = o.cy + S(a) * o.rad * 0.5; o.dir = -S(a) * o.spin > 0 ? 1 : -1; } if (inView(o)) draw(o, t); }
+    scene = [...(slots.get(-1) || [])]; seen.forEach((o, i) => scene.push(o, ...(slots.get(i) || [])));
+    for (const o of T.sky) { if (o.rad) { const a = t * o.spin + o.at; o.x = o.cx + Math.cos(a) * o.rad; o.y = o.cy + S(a) * o.rad * 0.5; o.dir = -S(a) * o.spin > 0 ? 1 : -1; } if (inView(o)) scene.push(o); }
+    for (const o of scene) draw(o, t);
     marks(now);
     if (won && !calm.matches) { const age = (now - won) / 1000; if (age < 9) for (let i = 0; i < 90; i++) { const x = view.x + ((i * 97.3) % view.w) + S(age * 2 + i) * 22, y = view.y - 40 + age * (110 + (i % 7) * 26) - (i % 11) * 60; if (y > view.y - 20) D.at(x, y, () => D.rect(-5, -4, 10, 8, [C.red, C.yellow, C.sky, C.pink, C.lime][i % 5], 1.5), age * 3 + i); } }
   }
@@ -122,10 +123,29 @@
     $('#count').textContent = found.size; $('#bar').style.transform = `scaleX(${found.size / ITEMS.length})`;
     for (const it of ITEMS) { const b = slotOf(it.id), yes = found.has(it.id); b.classList.toggle('found', yes); b.setAttribute('aria-label', `${it.name}, ${yes ? 'found' : 'not found yet. Show clue'}`); }
   }
+  // Who is under the finger? Replay the scene onto a single pixel at that spot: whatever paints over it hides what is behind.
+  const pin = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); pin.canvas.width = pin.canvas.height = 1;
+  function whoIsAt(x, y) {
+    const slack = 12 / view.scale; let hit = null, near = null;
+    try {
+      for (const o of scene) {
+        if (x < o.x + o.b[0] - slack || x > o.x + o.b[2] + slack || y < o.y + o.b[1] - slack || y > o.y + o.b[3] + slack) continue;
+        let on = null, by = null;
+        T.probe = (voice, cx, cy, rx, ry, who) => {
+          const m = D.ctx().getTransform(), p = new DOMPoint(0.5, 0.5).matrixTransform(m.inverse()), away = Math.hypot((p.x - cx) / rx, (p.y - cy) / ry), gap = ((away - 1) * Math.min(rx, ry) * Math.hypot(m.a, m.b)) / k;
+          if (away <= 1) on = { voice, who }; else if (gap < slack && (!by || gap < by.gap)) by = { voice, who, gap };
+        };
+        pin.setTransform(1, 0, 0, 1, 0, 0); pin.clearRect(0, 0, 1, 1); pin.setTransform(k, 0, 0, k, 0.5 - x * k, 0.5 - y * k); D.use(pin); draw(o, clock);
+        if (pin.getImageData(0, 0, 1, 1).data[3] > 127) hit = near = null;
+        if (on) hit = on; else if (by && (!near || by.gap < near.gap)) near = by;
+      }
+    } finally { T.probe = null; D.use(main); }
+    return hit || near;
+  }
   function tap(x, y) {
     const reach = Math.max(28, 24 / view.scale), hit = T.items.map((o) => [Math.hypot(o.x - x, o.y - y), o]).filter(([d]) => d <= reach).sort((a, b) => a[0] - b[0])[0];
-    if (!hit) { puffs.push({ x, y, at: performance.now() }); return false; }
-    const { id } = hit[1], item = T.itemById[id]; if (found.has(id)) return false;
+    if (!hit || found.has(hit[1].id)) { const it = whoIsAt(x, y); if (it) T.voices.hear(it.voice, it.who); if (!hit) puffs.push({ x, y, at: performance.now() }); return false; }
+    const { id } = hit[1], item = T.itemById[id];
     found.set(id, performance.now()); sync(); tell(`${item.name} found!`);
     if (found.size === ITEMS.length) { won = performance.now(); winTimer = setTimeout(() => $('#win').showModal(), 1100); }
     return true;
@@ -161,6 +181,6 @@
   $('#replay').addEventListener('click', restart); $('#stay').addEventListener('click', () => $('#win').close());
 
   ratio = Math.min(2, devicePixelRatio || 1); new ResizeObserver(resize).observe(stage); resize(); center(...START); sync(); tell('Drag to explore. Tap anything on your list.');
-  T.game = { view, found, center, render, get time() { return clock; } };
+  T.game = { view, found, center, render, whoIsAt, get scene() { return scene; }, get time() { return clock; } };
   requestAnimationFrame((n) => { last = n; frame(n); });
 })();
