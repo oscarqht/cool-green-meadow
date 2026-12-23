@@ -268,8 +268,8 @@
     leg(-11, c, col); leg(7, c + 0.5, col);
     D.at(14, -26 + bob, () => { D.soft([-9, -7, 0, -11, 9, -7, 17, -3, 17, 5, 6, 8, -8, 7], col, 2.4); D.soft([-7, -8, 0, -8, 2, 3 + bob, -3, 9 + bob, -9, 3], C.brown, 2); D.circ(6, -3, 1.7, EYE, 0); D.ell(15, -1.4, 3, 2.4, EYE, 0); }, S(t * 1.3) * 0.08);
   };
-  kind('dog', [-28, -44, 36, 8], (o, t) => T.dog(o.col, t + o.p, o.act === 'walk'), { live: 1 });
-  kind('cat', [-30, -52, 24, 8], (o, t) => {
+  kind('dog', [-34, -44, 36, 8], (o, t) => T.dog(o.col, t + o.p, o.act === 'walk'), { live: 1 });
+  kind('cat', [-38, -52, 24, 8], (o, t) => {
     t += o.p; const k = S(t * 1.8) * 6, l = S(t * 1.8 - 0.9) * 7, u = (t * 0.23) % 1, lid = u > 0.94 ? Math.max(0.12, Math.abs(u - 0.97) / 0.03) : 1;
     D.shade(0, 1, 15, 4); T.spot('cat', -2, -20, 19, 22, o);
     D.limb([-8, -4, -21, -6, -20 + k * 0.4, -18, -23 + l, -28], o.col, 3.4);
@@ -283,7 +283,7 @@
     D.soft([14, -25 + n, 25, -20 + n * 1.2, 14, -18 + n], C.yellow, 1.9); D.circ(11, -22 + n, 1.6, EYE, 0);
   });
   kind('gull', [-28, -36, 28, 6], (o, t) => T.gullSit(0, 0, t + o.p), { live: 1 });
-  kind('pigeons', [-46, -28, 46, 14], (o, t) => {
+  kind('pigeons', [-60, -28, 60, 14], (o, t) => {
     for (let i = 0; i < 4; i++) {
       const u = t * 0.5 + o.p + i * 1.7, x = (i - 1.5) * 21 + S(u) * 6, y = (i % 2) * 9, n = ease(S(u * 7) * 1.4) * 8, f = Math.cos(u) * 5, face = Math.max(0.2, Math.min(1, Math.abs(f))) * (f > 0 ? 1 : -1);
       D.at(x, y, () => { T.spot('pigeon', 0, -10, 15, 11, { p: i }); D.line([0, -5, 0, 0], C.orange, 2.2); D.line([4, -5, 4, 0], C.orange, 2.2); D.soft([-16, -9, -4, -15, 4, -14, 4, -20 + n, 12, -20 + n, 12, -10 + n * 0.5, 7, -3, -4, -3], i % 2 ? C.grey : C.blue, 2); D.circ(8, -15.4 + n, 1.3, EYE, 0); D.line([12, -14 + n, 16, -12.6 + n], C.yellow, 2.4); }, 0, face, 1);
@@ -298,7 +298,7 @@
       D.soft([-20, 0, -8, -7, 8, -8, 17, -3, 14, 5, -6, 6], C.white, 2.4); D.soft([13, -4, 24, 1, 13, 4], C.yellow, 1.9); D.circ(9, -2, 1.6, EYE, 0);
     }, S(t * 0.9 + o.p) * 0.08, o.dir || 1);
   }, { live: 1 });
-  kind('crab', [-26, -30, 26, 6], (o, t) => {
+  kind('crab', [-32, -30, 32, 6], (o, t) => {
     t += o.p; const k = S(t * 6), x = S(t * 0.9) * 5, snap = pulse(t, 1.9, 0.3) * 0.5;
     D.at(x, 0, () => {
       T.spot('crab', 0, -12, 23, 15, o);
@@ -308,7 +308,7 @@
       for (const s of [-3.6, 4.4]) { D.line([s, -14, s, -20], INK, 2); D.circ(s, -21, 3, C.white, 1.9); D.circ(s + 0.6, -21, 1.2, EYE, 0); }
     });
   }, { live: 1 });
-  kind('sheep', [-32, -44, 36, 8], (o, t) => {
+  kind('sheep', [-32, -50, 36, 8], (o, t) => {
     t += o.p; const n = ease(S(t * 0.8) * 1.6 + 0.4) * 12, chew = S(t * 5) * 0.8 * (n / 12), col = o.goat ? C.tan : C.white, face = o.goat ? C.cream : C.bark;
     D.shade(0, 1, 24, 5); T.spot(o.goat ? 'goat' : 'sheep', 1, -20, 29, 20, o); for (const x of [-11, -5, 7, 12]) D.line([x, -10, x, -1], INK, 4.4);
     if (o.goat) D.soft([-23, -20, -18, -30, 14, -29, 21, -24, 19, -8, -20, -7], col, 2.4); else D.puff(-1, -19, 18, 11, 9, col, 2.4);

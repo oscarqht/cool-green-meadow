@@ -22,7 +22,8 @@
     return { ...o, k, u, v, z, x, y, b, hw: f[0] / 2, hd: f[1] / 2 };
   }
   const hits = (a, b, m) => Math.abs(a.u - b.u) < a.hw + b.hw + m && Math.abs(a.v - b.v) < a.hd + b.hd + m;
-  const covers = (o, i) => o.x + o.b[0] < i.x + 24 && o.x + o.b[2] > i.x - 24 && o.y + o.b[1] < i.y + 24 && o.y + o.b[3] > i.y - 24;
+  // Keep the seeded layout stable when artwork extends beyond a model's placement envelope.
+  const covers = (o, i, b = K[o.k]?.placement || o.b) => o.x + b[0] < i.x + 24 && o.x + b[2] > i.x - 24 && o.y + b[1] < i.y + 24 && o.y + b[3] > i.y - 24;
   function put(k, u, v, o) { const e = make(k, u, v, o); list.push(e); if (k === 'item') items.push(e); return e; }
   function fits(e, m = 3) { return !list.some((q) => (!(q.z || e.z) || q.base === e.base) && !q.air && hits(e, q, m)) && !items.some((i) => i.base !== e && !T.behind(e, i) && covers(e, i)); }
   function maybe(k, u, v, o, m) { const e = make(k, u, v, o); if (!fits(e, m)) return null; list.push(e); return e; }
@@ -175,7 +176,7 @@
   // The paper plane rests on a ridge in the northern lanes.
   { const e = rows.filter((q) => q.roof === 'gable' && !q.chim && q.y < 900 && q.y > 300 && Math.abs(q.x - 2900) < 700).sort((a, c) => Math.abs(a.x - 2900) - Math.abs(c.x - 2900))[0]; put('item', e.u, e.v, { id: 'plane', z: e.h + 0.42 * (e.turn ? e.w : e.d) + 10, base: e, foot: [10, 10] }); }
   // Walkers would hide things they cross, so keep them off the sight line to every item.
-  T.movers = movers.filter((m) => !items.some((i) => { for (let k = 0; k <= 20; k++) { const u = m.a[0] + ((m.to[0] - m.a[0]) * k) / 20, v = m.a[1] + ((m.to[1] - m.a[1]) * k) / 20, [x, y] = P(u, v); if (covers({ x, y, b: m.k === 'tram' ? m.b : [-40, -90, 60, 20] }, i)) return true; } return false; }));
+  T.movers = movers.filter((m) => !items.some((i) => { for (let k = 0; k <= 20; k++) { const u = m.a[0] + ((m.to[0] - m.a[0]) * k) / 20, v = m.a[1] + ((m.to[1] - m.a[1]) * k) / 20, [x, y] = P(u, v); if (covers({ x, y, k: m.k, b: m.b }, i, m.k === 'tram' ? undefined : [-40, -90, 60, 20])) return true; } return false; }));
 
   // ---- Overhead
   [[900, 2500, 170], [1500, 3000, 210], [400, 1900, 150], [2500, 3350, 190], [3300, 3750, 160], [5200, 3000, 220], [5900, 2350, 170], [4300, 3500, 190], [3200, 1200, 200], [1500, 700, 180], [5400, 900, 210]].forEach(([cx, cy, rad], i) => { for (let j = 0; j < 3; j++) sky.push({ ...make('flyer', 0, 0, { p: i + j }), cx, cy, rad: rad - j * 34, spin: (i % 2 ? 1 : -1) * (0.32 + j * 0.05), at: j * 2.1 + i }); });
@@ -186,8 +187,9 @@
   // This runs last so that thinning a crowd never shifts a building or a hidden object.
   { const ROOM = 72, kept = [], near = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * 1.5) < ROOM, crowded = new Set(list.filter((e) => e.k === 'person' && e.act !== 'sip' && (kept.some((q) => near(e, q)) || !kept.push(e))));
     for (let i = list.length; i--;) if (crowded.has(list[i])) list.splice(i, 1); }
-  // Balloons, leads and bubbles reach further out from a head than from a full figure. Set after placement for the same reason.
-  if (T.heads) for (const e of [...list, ...movers]) if (e.k === 'person') e.b = [-75, -168, 112, 46];
+  // Accessories and poses extend past the placement bounds in both character styles.
+  const personArt = T.heads ? [-98, -168, 112, 46] : [-112, -166, 116, 48];
+  for (const e of [...list, ...movers]) if (e.k === 'person') e.b = personArt;
 
   // ---- Painter's order, solved once. Moving things find their slot each frame.
   const order = [], mark = new Set(), byDepth = [...list].sort((a, c) => a.u + a.v - c.u - c.v);

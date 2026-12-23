@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
+import { modelBounds } from './model-bounds.mjs';
 
 const port = 20000 + Math.floor(Math.random() * 20000), url = `http://localhost:${port}/`;
 const server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -10,7 +11,7 @@ await new Promise((ok) => server.stdout.once('data', ok));
 mkdirSync('outputs', { recursive: true });
 const browser = await chromium.launch({ channel: 'chromium' });
 const errors = [];
-const open = async (opts) => { const ctx = await browser.newContext(opts), page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); await page.goto(url); await page.waitForTimeout(500); return page; };
+const open = async (opts, path = '') => { const ctx = await browser.newContext(opts), page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); await page.goto(url + path); await page.waitForTimeout(500); return page; };
 const step = (name) => console.log('ok  ' + name);
 const cam = (p) => p.evaluate(() => ({ ...Town.game.view, found: Town.game.found.size }));
 const spot = (p, id) => p.evaluate((q) => { const i = Town.items.find((o) => o.id === q), v = Town.game.view, r = document.querySelector('#town').getBoundingClientRect(); return [r.left + (i.x - v.x) * v.scale, r.top + (i.y - v.y) * v.scale]; }, id);
@@ -18,6 +19,14 @@ const goTo = (p, id) => p.evaluate((q) => { const i = Town.items.find((o) => o.i
 
 try {
   const page = await open({ viewport: { width: 1440, height: 900 } });
+
+  for (const [name, target] of [['heads', page], ['bodies', await open({}, '?bodies')]]) {
+    const { count, kinds, unused, layers, issues } = await modelBounds(target);
+    assert.deepEqual(unused, [], `${name}: missing model coverage`);
+    assert.deepEqual(issues, {}, `${name}: art outside its model or cache bounds [left, top, right, bottom]`);
+    step(`${name}: ${count} models across ${kinds} kinds and ${layers} layered-cache kinds fit their bounds`);
+    if (target !== page) await target.context().close();
+  }
 
   // How much of each object survives whatever is drawn in front of it, over time
   const shown = await page.evaluate(() => {
